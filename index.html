@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Методология дополнительного тестирования систем</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-badge">QA+</div>
+        <div class="brand-text">
+          <div class="brand-title">Дополнительное тестирование</div>
+          <div class="brand-sub">Модель предложения, карточки и плейбуки</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav" aria-label="Разделы методологии">
+        <button class="nav-tab active" data-tab="overview">Обзор</button>
+        <button class="nav-tab" data-tab="builder">Конструктор скоупа</button>
+        <button class="nav-tab" data-tab="catalog">Каталог (14 видов)</button>
+        <button class="nav-tab" data-tab="playbooks">Плейбуки QA</button>
+        <button class="nav-tab" data-tab="tools">Инструменты и ИБ</button>
+        <button class="nav-tab" data-tab="standards">Приёмка и стандарты</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="printBtn" title="Печать или сохранение в PDF">Печать / PDF</button>
+        <button class="btn btn-ghost btn-icon" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="eyebrow">Методология уровня Black-box + Gray-box (инсталляция)</div>
+          <h1>Закрываем пограничные риски на стыках базового тестирования</h1>
+          <p class="hero-desc">
+            Функциональное, регрессионное, автоматизированное и классическое нагрузочное тестирование (RPS) надёжно закрывают свои контуры.
+            Эта методология добавляет к ним <strong>14 проверенных видов</strong> для пограничных условий, которые невозможно целиком заложить в ТЗ: рост объёма данных у одного пользователя, гонки запросов, обрывы сети, многовкладочность, отечественный стек и прикладная гигиена API.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-goto="builder">Подобрать скоуп за 2 минуты</button>
+            <button class="btn btn-outline" data-goto="catalog">Смотреть все 14 карточек</button>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-num">14</div>
+              <div class="stat-label">Дополнительных видов поверх базы</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="totalChecksCount">78</div>
+              <div class="stat-label">Конкретных проверок с порогами</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">5 × 6</div>
+              <div class="stat-label">Слои архитектуры × факторы риска</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">2</div>
+              <div class="stat-label">Уровня: Экспресс (1–2 дн.) и Стандарт</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Как работает модель поверх базы</h2>
+          <p>Конструктивный подход без критики систем: каждый слой отвечает за свою зону надёжности.</p>
+        </div>
+        <div class="three-col">
+          <div class="info-card">
+            <div class="card-tag">Базовый контур (уже есть)</div>
+            <h3>Функционал, регресс, автотесты, RPS</h3>
+            <p>Подтверждают соответствие явно описанным требованиям ТЗ, отсутствие регресса между релизами и способность сервера держать расчётный поток запросов в секунду.</p>
+          </div>
+          <div class="info-card">
+            <div class="card-tag tag-accent">Пограничные стыки (наша зона)</div>
+            <h3>Данные × Время × Среда × Параллельность</h3>
+            <p>Выявляют деградацию сортировок при 500+ записях у одного пользователя, дубли при двойных кликах, утечки памяти за 8-часовую смену, проблемы на отечественном стеке и подмену ID в API.</p>
+          </div>
+          <div class="info-card">
+            <div class="card-tag tag-green">Результат для куратора</div>
+            <h3>Прозрачный скоуп и защита находок</h3>
+            <p>Вместо громоздких отчётов — быстрый выбор по макро-типу и 8 вопросам, два понятных уровня глубины и чёткая классификация «Дефект vs Риск» до старта работ.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Границы ответственности и честные ограничения</h2>
+          <p>Мы предлагаем только то, что команда тестирования реально выполняет снаружи без доступа к коду и без спецсредств взлома.</p>
+        </div>
+        <div class="three-col">
+          <div class="info-card">
+            <h3>Снаружи — метод «чёрного ящика» (13 видов)</h3>
+            <p>Работа через интерфейс, API, инструменты браузера (DevTools), автономный Lighthouse в закрытом контуре, Postman, curl и JMeter. Без чтения исходного кода, SAST и профилирования БД изнутри.</p>
+          </div>
+          <div class="info-card">
+            <h3>Исключение — инсталляция (`O1`, Gray-box)</h3>
+            <p>Единственный вид с передачей поставки/исходников и эксплуатационной документации (ЭД): развёртывание с нуля на чистую ОС, обновление поверх непустой БД, безопасный откат и восстановление из резервной копии.</p>
+          </div>
+          <div class="info-card">
+            <h3>Красная линия по ИБ (`S1`)</h3>
+            <p>Только прикладная гигиена доступа силами QA (IDOR/BOLA, вызов закрытых методов в обход меню, подмена скрытых полей, лимиты, лишние ПДн, сессии, стек-трейсы). Не заменяет пентест и аттестацию ФСТЭК.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="zero-tolerance-banner">
+        <div class="zt-badge">Особый статус</div>
+        <div class="zt-body">
+          <h3>Модификатор критичности: «Нулевая терпимость к дефектам»</h3>
+          <p>Для систем под прямым контролем высшего руководства выделяется не отдельный «6-й тип», а особый режим приёмки поверх любого типа системы:</p>
+          <ul>
+            <li>Уровень <strong>«Экспресс» отключается</strong> — по всем применимым рискам берётся глубина <strong>«Стандарт»</strong>.</li>
+            <li>Принудительно включаются исследовательское тестирование с защитой от ошибок (<code>U2</code>), скорость загрузки (<code>C1</code>) и совместимость/масштаб (<code>C3</code>).</li>
+            <li>Отдельно проверяется <strong>целевой маршрут демонстрации</strong> на реальном оборудовании и масштабе экрана руководства.</li>
+            <li>Мелкие шероховатости (подтормаживание в жёлтой зоне, технические тексты ошибок, артефакты масштаба 125%) повышаются из рекомендаций в <strong>обязательные дефекты</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCOPE BUILDER -->
+    <section class="tab-panel" id="tab-builder">
+      <div class="section-head">
+        <h2>Конструктор скоупа для куратора за 2 минуты</h2>
+        <p>Выберите макро-тип (пресет), уточните слои и ответьте на 8 вопросов. Справа автоматически соберётся предложение с ориентировочной оценкой.</p>
+      </div>
+
+      <div class="builder-layout">
+        <div class="builder-controls">
+          <div class="panel">
+            <div class="panel-title">Шаг 1. Макро-тип системы (быстрый пресет)</div>
+            <div class="macro-grid" id="macroSelector"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Шаг 2. Технологические слои системы (для гибридов)</div>
+            <div class="chip-group" id="layerSelector"></div>
+          </div>
+
+          <div class="panel zt-control-panel">
+            <label class="zt-switch">
+              <input type="checkbox" id="ztToggle" />
+              <span class="zt-slider"></span>
+              <div class="zt-switch-text">
+                <strong>Особый режим: «Нулевая терпимость к дефектам»</strong>
+                <span>Система под контролем высшего руководства. Переключает все виды на «Стандарт», добавляет U2/C1/C3 и ужесточает критерии приёмки.</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title-row">
+              <div class="panel-title">Шаг 3. Экспресс-опросник по факторам риска</div>
+              <button class="btn btn-ghost btn-xs" id="resetBuilderBtn">Сбросить</button>
+            </div>
+            <div class="trigger-list" id="triggerSelector"></div>
+          </div>
+        </div>
+
+        <aside class="builder-result">
+          <div class="panel result-sticky">
+            <div class="result-header">
+              <div>
+                <div class="result-eyebrow">Сформированный скоуп</div>
+                <h3 id="resultMacroName">Выберите параметры</h3>
+              </div>
+              <div class="result-zt-pill" id="resultZtBadge" hidden>Нулевая терпимость</div>
+            </div>
+
+            <div class="result-metrics">
+              <div class="rm-item">
+                <span class="rm-val" id="resCount">0</span>
+                <span class="rm-lbl">видов выбрано</span>
+              </div>
+              <div class="rm-item">
+                <span class="rm-val" id="resLevel">Экспресс</span>
+                <span class="rm-lbl">режим глубины</span>
+              </div>
+              <div class="rm-item">
+                <span class="rm-val" id="resDays">0 дн.</span>
+                <span class="rm-lbl">ориентир срока</span>
+              </div>
+            </div>
+
+            <div class="depth-toggle-row" id="depthOverrideRow">
+              <span>Глубина расчёта:</span>
+              <div class="segmented" id="depthSegmented">
+                <button class="seg-btn active" data-depth="express">Экспресс (1–2 дн./вид)</button>
+                <button class="seg-btn" data-depth="standard">Стандарт (3–5 дн./вид)</button>
+              </div>
+            </div>
+
+            <div class="result-list" id="resultList"></div>
+
+            <div class="result-note" id="resultNote">
+              * Оценки являются верхнеуровневым ориентиром; точные трудозатраты фиксируются после просмотра стенда и ТЗ. Кликните по любому виду, чтобы открыть бизнес-карточку и плейбук.
+            </div>
+
+            <div class="result-actions">
+              <button class="btn btn-primary btn-block" id="copyOfferBtn">Скопировать предложение для куратора</button>
+              <button class="btn btn-outline btn-block" id="printOfferBtn">Печать / Сохранить в PDF</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATALOG -->
+    <section class="tab-panel" id="tab-catalog">
+      <div class="section-head">
+        <h2>Каталог бизнес-карточек (14 видов)</h2>
+        <p>Компактные описания на языке рисков и инцидентов. Клик по карточке открывает детали и внутренний плейбук QA.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-pills" id="catalogFilterPills">
+          <button class="pill active" data-group="ALL">Все (14)</button>
+          <button class="pill" data-group="V">V · Данные и документы</button>
+          <button class="pill" data-group="R">R · Конкурентность и сеть</button>
+          <button class="pill" data-group="C">C · Клиент и стек</button>
+          <button class="pill" data-group="S">S · Гигиена доступа</button>
+          <button class="pill" data-group="U">U · Доступность и исследование</button>
+          <button class="pill" data-group="O">O · Инсталляция</button>
+        </div>
+        <input type="search" class="search-input" id="catalogSearch" placeholder="Поиск по названию, риску или примеру (напр. 500 писем, IDOR)..." />
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- TAB 4: PLAYBOOKS -->
+    <section class="tab-panel" id="tab-playbooks">
+      <div class="section-head">
+        <h2>Плейбуки QA: библиотека проверок и порогов</h2>
+        <p>Практическое руководство для тестировщиков: как выполнять проверки снаружи, какие данные готовить и что считать дефектом.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-pills" id="pbKindFilter"></div>
+        <div class="toolbar-right">
+          <div class="segmented" id="pbLevelFilter">
+            <button class="seg-btn active" data-level="ALL">Все уровни</button>
+            <button class="seg-btn" data-level="Экспресс">Только Экспресс</button>
+            <button class="seg-btn" data-level="Стандарт">Только Стандарт</button>
+          </div>
+          <input type="search" class="search-input" id="pbSearch" placeholder="Поиск по проверкам и оракулам..." />
+        </div>
+      </div>
+
+      <div id="playbooksContainer"></div>
+    </section>
+
+    <!-- TAB 5: TOOLS -->
+    <section class="tab-panel" id="tab-tools">
+      <div class="section-head">
+        <h2>Инструменты и совместимость с закрытым контуром</h2>
+        <p>Подтверждение того, что методика работает в изолированном контуре заказчика без выхода в интернет и без средств взлома.</p>
+      </div>
+
+      <div class="three-col" style="margin-bottom: 24px;">
+        <div class="info-card">
+          <div class="card-tag tag-green">1. Работа без облака</div>
+          <h3>Локальный режим</h3>
+          <p>Для скорости веба используется встроенный в Chrome <strong>Lighthouse</strong> (вместо сайта PageSpeed), а для API — <strong>Postman</strong> в локальном режиме без облачного аккаунта, или штатный <strong>curl</strong>.</p>
+        </div>
+        <div class="info-card">
+          <div class="card-tag tag-accent">2. Ваш базовый стек</div>
+          <h3>JMeter + Postman + DevTools</h3>
+          <p><strong>11 из 14 видов</strong> полностью закрываются уже разрешёнными в контуре средствами: браузерными DevTools/Lighthouse, Postman, curl, JMeter и экранным диктором.</p>
+        </div>
+        <div class="info-card">
+          <div class="card-tag">3. План «Б» для ИБ</div>
+          <h3>Всегда есть резерв</h3>
+          <p>Если ИБ запрещает прокси-перехватчики (Fiddler/Charles/mitmproxy) для <code>R2</code>, проверка выполняется через ограничения сети в DevTools и управляемое отключение шлюза на стенде.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title-row">
+          <div class="panel-title">Реестр инструментов и статус в контуре</div>
+          <div class="filter-pills" id="toolStatusFilter">
+            <button class="pill active" data-status="ALL">Все</button>
+            <button class="pill" data-status="Штатный">Штатный / встроенный</button>
+            <button class="pill" data-status="Базовый стек QA">Базовый стек QA</button>
+            <button class="pill" data-status="согласования">Требует согласования</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="toolRegistryTable">
+            <thead>
+              <tr>
+                <th>Инструмент</th>
+                <th>Назначение в методике</th>
+                <th>Виды</th>
+                <th>Интернет</th>
+                <th>Статус в закрытом контуре</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-title">Привязка инструментов к видам (Экспресс / Стандарт / Резерв)</div>
+        <div class="table-wrap">
+          <table class="data-table" id="toolMatrixTable">
+            <thead>
+              <tr>
+                <th>Вид тестирования</th>
+                <th>Уровень «Экспресс»</th>
+                <th>Уровень «Стандарт»</th>
+                <th>Резервный вариант без установки</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: STANDARDS & ACCEPTANCE -->
+    <section class="tab-panel" id="tab-standards">
+      <div class="section-head">
+        <h2>Правила приёмки находок вне ТЗ и нормативная база</h2>
+        <p>Как квалифицировать найденные сбои при отсутствии прямых требований в ТЗ и на какие ГОСТы / стандарты опирается модель.</p>
+      </div>
+
+      <div class="two-col" style="margin-bottom: 24px;">
+        <div class="info-card rule-defect">
+          <div class="card-tag tag-danger">Обязательно к исправлению</div>
+          <h3>Что квалифицируется как «Дефект»</h3>
+          <ul class="clean-list">
+            <li><strong>Отказ в реальных условиях:</strong> зависание экрана, таймаут &gt; 10–15 с на операцию, ошибка 500 при объёме 500–1 000 записей у одного пользователя.</li>
+            <li><strong>Нарушение целостности данных:</strong> дубли при двойном клике, потеря введённых данных без предупреждения, «полупроведённый» статус при сбое, искажение цифр в выгрузке или миграции.</li>
+            <li><strong>Нарушение законодательства и НПА:</strong> доступ к чужим ПДн/админ-методам через API (<code>S1</code>), недоступность по ГОСТ Р 52872 (<code>U1</code>), отказ на отечественном стеке (<code>C4</code>).</li>
+            <li><strong>Неработоспособность поставки по ЭД (<code>O1</code>):</strong> не поднимается с нуля, падает обновление или восстановление из бэкапа по инструкции.</li>
+          </ul>
+        </div>
+
+        <div class="info-card rule-risk">
+          <div class="card-tag tag-amber">На решение куратора</div>
+          <h3>Что идёт как «Риск / Рекомендация»</h3>
+          <ul class="clean-list">
+            <li>«Жёлтая» зона скорости загрузки без прямого зависания интерфейса (<code>C1</code>).</li>
+            <li>Повышенный расход памяти или батареи без аварийного завершения (<code>C2</code>).</li>
+            <li>Логические неудобства интерфейса без потери данных (<code>U2</code>).</li>
+            <li>Избыточные технические поля или заголовки версий в API без утечки ПДн и секретов (<code>S1</code>).</li>
+          </ul>
+          <div class="zt-callout">
+            <strong>В режиме «Нулевая терпимость к дефектам»:</strong> все пункты правой колонки, проявившиеся в целевых сценариях или на маршруте показа руководству, <strong>повышаются до статуса обязательного «Дефекта»</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Трассировка: элементы модели → стандарты и ГОСТы</div>
+        <div class="table-wrap">
+          <table class="data-table" id="standardsTable">
+            <thead>
+              <tr>
+                <th>Элемент модели / Вид</th>
+                <th>Нормативная или методическая опора</th>
+                <th>Ключевой аргумент при защите</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modalCodeBadge">V1</span>
+          <span class="modal-group" id="modalGroupName">Группа</span>
+          <h2 id="modalTitle">Заголовок вида</h2>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="modalCloseBtn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-mtab="business">Бизнес-карточка</button>
+        <button class="modal-tab" data-mtab="playbook">Плейбук QA (<span id="modalChecksCount">0</span> проверок)</button>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden>Скопировано в буфер обмена</div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+(() => {
+  const DATA = window.NFT_DATA;
+  if (!DATA) {
+    console.error("NFT_DATA not found");
+    return;
+  }
+
+  const cardByCode = Object.fromEntries(DATA.cards.map(c => [c.code, c]));
+
+  // State
+  const state = {
+    tab: "overview",
+    theme: localStorage.getItem("nft-theme") || "light",
+    macroId: "g2c",
+    layers: new Set(["L1", "L4"]),
+    triggers: new Set(["Q2", "Q4", "Q6", "Q8"]),
+    zeroTolerance: false,
+    depth: "express", // express | standard
+    catalogGroup: "ALL",
+    catalogSearch: "",
+    pbKind: "ALL",
+    pbLevel: "ALL",
+    pbSearch: "",
+    toolStatus: "ALL",
+    modalCode: null,
+    modalTab: "business",
+  };
+
+  // Safe rich text formatter (escapes HTML first, then formats markdown inline & line breaks)
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatRich(str) {
+    if (!str) return "";
+    let out = escapeHtml(str);
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    out = out.replace(/\n/g, "<br>");
+    return out;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => { t.hidden = true; }, 2400);
+  }
+
+  // Theme
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("nft-theme", theme);
+  }
+  applyTheme(state.theme);
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    applyTheme(state.theme === "light" ? "dark" : "light");
+  });
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // Total checks count in Hero
+  const totalChecks = Object.values(DATA.playbooks).reduce((acc, pb) => acc + (pb.checks ? pb.checks.length : 0), 0);
+  document.getElementById("totalChecksCount").textContent = totalChecks;
+
+  // Tab navigation
+  function switchTab(tabId) {
+    state.tab = tabId;
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.getElementById("mainNav").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-tab");
+    if (btn) switchTab(btn.dataset.tab);
+  });
+  document.getElementById("brandHome").addEventListener("click", () => switchTab("overview"));
+  document.querySelectorAll("[data-goto]").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.goto));
+  });
+
+  // --- BUILDER LOGIC ---
+  function selectMacro(macroId) {
+    const m = DATA.macroTypes.find(x => x.id === macroId);
+    if (!m) return;
+    state.macroId = macroId;
+    state.layers = new Set(m.layerIds);
+    state.triggers = new Set(m.defaultTriggers);
+    renderBuilderControls();
+    renderBuilderResult();
+  }
+
+  function isKindCompatibleWithLayers(code) {
+    const card = cardByCode[code];
+    if (!card) return false;
+    if (!card.allowedLayers || card.allowedLayers.length === 0) return true;
+    return card.allowedLayers.some(l => state.layers.has(l));
+  }
+
+  function computeScope() {
+    const macro = DATA.macroTypes.find(x => x.id === state.macroId);
+    const reasons = new Map(); // code -> { reasonType, label }
+
+    if (macro) {
+      macro.priority.forEach(c => {
+        if (isKindCompatibleWithLayers(c)) {
+          reasons.set(c, { type: "prio", label: "Приоритетно по пресету" });
+        }
+      });
+    }
+
+    state.triggers.forEach(qid => {
+      const q = DATA.triggers.find(x => x.id === qid);
+      if (!q) return;
+      q.activates.forEach(c => {
+        if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
+          reasons.set(c, { type: "trig", label: "По фактору риска" });
+        }
+      });
+    });
+
+    if (state.zeroTolerance) {
+      ["U2", "C1", "C3"].forEach(c => {
+        if (isKindCompatibleWithLayers(c)) {
+          if (!reasons.has(c)) {
+            reasons.set(c, { type: "zt", label: "Нулевая терпимость" });
+          }
+        }
+      });
+    }
+
+    const effectiveDepth = state.zeroTolerance ? "standard" : state.depth;
+    const items = [];
+    DATA.cards.forEach(card => {
+      if (reasons.has(card.code)) {
+        items.push({ card, reason: reasons.get(card.code) });
+      }
+    });
+
+    return { macro, items, effectiveDepth };
+  }
+
+  function renderBuilderControls() {
+    const macroBox = document.getElementById("macroSelector");
+    macroBox.innerHTML = DATA.macroTypes.map(m => `
+      <button class="macro-btn ${state.macroId === m.id ? "active" : ""}" data-macro="${m.id}">
+        <div class="macro-btn-title">${escapeHtml(m.name)}</div>
+        <div class="macro-btn-sub">${escapeHtml(m.examples)}</div>
+      </button>
+    `).join("");
+
+    const layerBox = document.getElementById("layerSelector");
+    layerBox.innerHTML = DATA.techLayers.map(l => `
+      <button class="chip ${state.layers.has(l.id) ? "active" : ""}" data-layer="${l.id}">
+        ${escapeHtml(l.name)}
+      </button>
+    `).join("");
+
+    const trigBox = document.getElementById("triggerSelector");
+    trigBox.innerHTML = DATA.triggers.map(t => `
+      <label class="trigger-item">
+        <input type="checkbox" data-trig="${t.id}" ${state.triggers.has(t.id) ? "checked" : ""} />
+        <div>
+          <div class="trigger-q">${escapeHtml(t.question)}</div>
+          <div class="trigger-hint">${escapeHtml(t.hint)} → <code>${t.activates.join(", ")}</code></div>
+        </div>
+      </label>
+    `).join("");
+
+    document.getElementById("ztToggle").checked = state.zeroTolerance;
+  }
+
+  function renderBuilderResult() {
+    const { macro, items, effectiveDepth } = computeScope();
+
+    document.getElementById("resultMacroName").textContent = macro ? macro.name : "Индивидуальный профиль";
+    document.getElementById("resultZtBadge").hidden = !state.zeroTolerance;
+
+    const minDays = items.length * (effectiveDepth === "standard" ? 3 : 1);
+    const maxDays = items.length * (effectiveDepth === "standard" ? 5 : 2);
+
+    document.getElementById("resCount").textContent = items.length;
+    document.getElementById("resLevel").textContent = effectiveDepth === "standard" ? "Стандарт" : "Экспресс";
+    document.getElementById("resDays").textContent = items.length ? `${minDays}–${maxDays} дн.` : "0 дн.";
+
+    document.querySelectorAll("#depthSegmented .seg-btn").forEach(btn => {
+      btn.disabled = state.zeroTolerance;
+      btn.classList.toggle("active", btn.dataset.depth === effectiveDepth);
+    });
+
+    const listEl = document.getElementById("resultList");
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="kind-card-summary">Отметьте хотя бы один слой и фактор риска слева.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map(({ card, reason }) => {
+      const cls = reason.type === "prio" ? "reason-prio" : reason.type === "zt" ? "reason-zt" : "reason-trig";
+      return `
+        <div class="res-row" data-open-card="${card.code}">
+          <div class="res-row-left">
+            <span class="badge ${card.groupClass}">${card.code}</span>
+            <span class="res-row-title" title="${escapeHtml(card.title)}">${escapeHtml(card.title)}</span>
+          </div>
+          <span class="res-reason ${cls}">${escapeHtml(reason.label)}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Builder events
+  document.getElementById("macroSelector").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-macro]");
+    if (btn) selectMacro(btn.dataset.macro);
+  });
+
+  document.getElementById("layerSelector").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-layer]");
+    if (!chip) return;
+    const id = chip.dataset.layer;
+    if (state.layers.has(id)) state.layers.delete(id);
+    else state.layers.add(id);
+    renderBuilderControls();
+    renderBuilderResult();
+  });
+
+  document.getElementById("triggerSelector").addEventListener("change", (e) => {
+    const cb = e.target.closest("[data-trig]");
+    if (!cb) return;
+    if (cb.checked) state.triggers.add(cb.dataset.trig);
+    else state.triggers.delete(cb.dataset.trig);
+    renderBuilderResult();
+  });
+
+  document.getElementById("ztToggle").addEventListener("change", (e) => {
+    state.zeroTolerance = e.target.checked;
+    renderBuilderResult();
+  });
+
+  document.getElementById("depthSegmented").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-depth]");
+    if (!btn || btn.disabled) return;
+    state.depth = btn.dataset.depth;
+    renderBuilderResult();
+  });
+
+  document.getElementById("resetBuilderBtn").addEventListener("click", () => {
+    state.zeroTolerance = false;
+    state.depth = "express";
+    selectMacro("g2c");
+  });
+
+  document.getElementById("resultList").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-open-card]");
+    if (row) openModal(row.dataset.openCard, "business");
+  });
+
+  document.getElementById("copyOfferBtn").addEventListener("click", async () => {
+    const { macro, items, effectiveDepth } = computeScope();
+    const minDays = items.length * (effectiveDepth === "standard" ? 3 : 1);
+    const maxDays = items.length * (effectiveDepth === "standard" ? 5 : 2);
+    const depthLabel = effectiveDepth === "standard" ? "Стандарт (3–5 дн./вид)" : "Экспресс (1–2 дн./вид)";
+    const layersNames = DATA.techLayers.filter(l => state.layers.has(l.id)).map(l => l.name).join(", ");
+
+    const lines = [
+      `ПРЕДЛОЖЕНИЕ ПО ДОПОЛНИТЕЛЬНОМУ ТЕСТИРОВАНИЮ`,
+      `Профиль системы: ${macro ? macro.name : "Индивидуальный"}`,
+      `Слои: ${layersNames || "не выбраны"}`,
+      `Режим критичности: ${state.zeroTolerance ? "Нулевая терпимость к дефектам (повышенные критерии приёмки)" : "Стандартный"}`,
+      `Глубина проверок: ${depthLabel}`,
+      `Ориентир совокупного объёма: ${minDays}–${maxDays} чел.-дней (${items.length} видов)`,
+      ``,
+      `Предлагаемый состав работ:`
+    ];
+    items.forEach(({ card, reason }, idx) => {
+      lines.push(`${idx + 1}. [${card.code}] ${card.title} (${reason.label})`);
+      lines.push(`   Риск без проверки: ${card.incident}`);
+    });
+
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      showToast("Предложение скопировано в буфер обмена");
+    } catch {
+      showToast("Не удалось скопировать автоматически — используйте Печать / PDF");
+    }
+  });
+
+  document.getElementById("printOfferBtn").addEventListener("click", () => window.print());
+
+  // --- CATALOG ---
+  function renderCatalog() {
+    const grid = document.getElementById("cardsGrid");
+    const q = state.catalogSearch.trim().toLowerCase();
+    const filtered = DATA.cards.filter(c => {
+      if (state.catalogGroup !== "ALL" && c.groupLetter !== state.catalogGroup) return false;
+      if (!q) return true;
+      const hay = `${c.code} ${c.title} ${c.summary} ${c.incident} ${c.when} ${c.outcome}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="panel">Ничего не найдено по вашему запросу.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(c => {
+      const pbCount = (DATA.playbooks[c.code]?.checks || []).length;
+      return `
+        <article class="kind-card" data-code="${c.code}">
+          <div class="kind-card-head">
+            <span class="badge ${c.groupClass}">${c.code}</span>
+            <div>
+              <div class="kind-card-group">${escapeHtml(c.groupName)}</div>
+              <h3 class="kind-card-title">${escapeHtml(c.title)}</h3>
+            </div>
+          </div>
+          <p class="kind-card-summary">${formatRich(c.summary)}</p>
+          <div class="kind-card-incident"><strong>Предотвращаемый инцидент:</strong> ${formatRich(c.incident)}</div>
+          <div class="kind-card-foot">
+            <span>Плейбук: ${pbCount} проверок</span>
+            <span class="link-more">Карточка и чек-лист →</span>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("catalogFilterPills").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-group]");
+    if (!pill) return;
+    state.catalogGroup = pill.dataset.group;
+    document.querySelectorAll("#catalogFilterPills .pill").forEach(p => p.classList.toggle("active", p === pill));
+    renderCatalog();
+  });
+  document.getElementById("catalogSearch").addEventListener("input", (e) => {
+    state.catalogSearch = e.target.value;
+    renderCatalog();
+  });
+  document.getElementById("cardsGrid").addEventListener("click", (e) => {
+    const card = e.target.closest("[data-code]");
+    if (card) openModal(card.dataset.code, "business");
+  });
+
+  // --- PLAYBOOKS ---
+  function initPlaybookFilters() {
+    const box = document.getElementById("pbKindFilter");
+    box.innerHTML = `<button class="pill active" data-kind="ALL">Все виды</button>` +
+      DATA.cards.map(c => `<button class="pill" data-kind="${c.code}">${c.code}</button>`).join("");
+  }
+
+  function renderPlaybooks() {
+    const container = document.getElementById("playbooksContainer");
+    const q = state.pbSearch.trim().toLowerCase();
+
+    const blocks = DATA.cards
+      .filter(c => state.pbKind === "ALL" || c.code === state.pbKind)
+      .map(c => {
+        const pb = DATA.playbooks[c.code] || { prep: "", mechanics: "", checks: [] };
+        const checks = pb.checks.filter(ch => {
+          if (state.pbLevel !== "ALL" && ch.level !== state.pbLevel) return false;
+          if (!q) return true;
+          return `${ch.id} ${ch.check} ${ch.oracle} ${c.title}`.toLowerCase().includes(q);
+        });
+        return { card: c, pb, checks };
+      })
+      .filter(item => item.checks.length > 0);
+
+    if (!blocks.length) {
+      container.innerHTML = `<div class="panel">Проверки по заданному фильтру не найдены.</div>`;
+      return;
+    }
+
+    container.innerHTML = blocks.map(({ card, pb, checks }) => `
+      <section class="pb-section">
+        <div class="pb-header">
+          <div class="pb-header-left">
+            <span class="badge ${card.groupClass}">${card.code}</span>
+            <h3>${escapeHtml(card.title)}</h3>
+          </div>
+          <button class="btn btn-outline btn-xs" data-open-pb-card="${card.code}">Открыть бизнес-карточку</button>
+        </div>
+        ${(pb.prep || pb.mechanics) ? `
+          <div class="pb-meta">
+            ${pb.prep ? `<div class="pb-meta-box"><h4>Подготовка</h4>${formatRich(pb.prep)}</div>` : ""}
+            ${pb.mechanics ? `<div class="pb-meta-box"><h4>Механика выполнения</h4>${formatRich(pb.mechanics)}</div>` : ""}
+          </div>
+        ` : ""}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:90px">ID</th>
+                <th style="width:110px">Уровень</th>
+                <th>Что проверяем и как делаем</th>
+                <th>Порог / критерий дефекта (оракул)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${checks.map(ch => `
+                <tr>
+                  <td><code>${escapeHtml(ch.id)}</code></td>
+                  <td><span class="lvl-pill ${ch.level === "Экспресс" ? "lvl-express" : "lvl-standard"}">${escapeHtml(ch.level)}</span></td>
+                  <td>${formatRich(ch.check)}</td>
+                  <td>${formatRich(ch.oracle)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `).join("");
+  }
+
+  document.getElementById("pbKindFilter").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-kind]");
+    if (!pill) return;
+    state.pbKind = pill.dataset.kind;
+    document.querySelectorAll("#pbKindFilter .pill").forEach(p => p.classList.toggle("active", p === pill));
+    renderPlaybooks();
+  });
+  document.getElementById("pbLevelFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-level]");
+    if (!btn) return;
+    state.pbLevel = btn.dataset.level;
+    document.querySelectorAll("#pbLevelFilter .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderPlaybooks();
+  });
+  document.getElementById("pbSearch").addEventListener("input", (e) => {
+    state.pbSearch = e.target.value;
+    renderPlaybooks();
+  });
+  document.getElementById("playbooksContainer").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-open-pb-card]");
+    if (btn) openModal(btn.dataset.openPbCard, "business");
+  });
+
+  // --- TOOLS & STANDARDS ---
+  function renderTools() {
+    const regBody = document.querySelector("#toolRegistryTable tbody");
+    const filtered = DATA.toolRegistry.filter(t => {
+      if (state.toolStatus === "ALL") return true;
+      return t.status.toLowerCase().includes(state.toolStatus.toLowerCase());
+    });
+    regBody.innerHTML = filtered.map(t => `
+      <tr>
+        <td><strong>${formatRich(t.name)}</strong><div style="font-size:11.5px;color:var(--text-soft)">${escapeHtml(t.category)}</div></td>
+        <td>${formatRich(t.desc)}</td>
+        <td>${formatRich(t.kinds || "См. описание")}</td>
+        <td>${formatRich(t.internet)}</td>
+        <td>${formatRich(t.status)}</td>
+      </tr>
+    `).join("");
+
+    const matBody = document.querySelector("#toolMatrixTable tbody");
+    matBody.innerHTML = DATA.toolMatrix.map(r => `
+      <tr>
+        <td>${formatRich(r.kind)}</td>
+        <td>${formatRich(r.express)}</td>
+        <td>${formatRich(r.standard)}</td>
+        <td>${formatRich(r.fallback)}</td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("toolStatusFilter").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-status]");
+    if (!pill) return;
+    state.toolStatus = pill.dataset.status;
+    document.querySelectorAll("#toolStatusFilter .pill").forEach(p => p.classList.toggle("active", p === pill));
+    renderTools();
+  });
+
+  function renderStandards() {
+    const body = document.querySelector("#standardsTable tbody");
+    body.innerHTML = DATA.standardsMatrix.map(s => `
+      <tr>
+        <td>${formatRich(s.element)}</td>
+        <td>${formatRich(s.source)}</td>
+        <td>${formatRich(s.argument)}</td>
+      </tr>
+    `).join("");
+  }
+
+  // --- MODAL ---
+  function openModal(code, tab = "business") {
+    const card = cardByCode[code];
+    if (!card) return;
+    state.modalCode = code;
+    state.modalTab = tab;
+
+    const badge = document.getElementById("modalCodeBadge");
+    badge.className = `badge ${card.groupClass}`;
+    badge.textContent = card.code;
+
+    document.getElementById("modalGroupName").textContent = card.groupName;
+    document.getElementById("modalTitle").textContent = card.title;
+    const checks = DATA.playbooks[code]?.checks || [];
+    document.getElementById("modalChecksCount").textContent = checks.length;
+
+    renderModalBody();
+    document.getElementById("detailModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    document.getElementById("detailModal").hidden = true;
+    document.body.style.overflow = "";
+    state.modalCode = null;
+  }
+
+  function renderModalBody() {
+    const code = state.modalCode;
+    const card = cardByCode[code];
+    const pb = DATA.playbooks[code] || { prep: "", mechanics: "", checks: [] };
+    const body = document.getElementById("modalBody");
+
+    document.querySelectorAll(".modal-tab").forEach(t => t.classList.toggle("active", t.dataset.mtab === state.modalTab));
+
+    if (state.modalTab === "business") {
+      body.innerHTML = `
+        <div class="modal-field"><div class="modal-field-label">Что проверяем простым языком</div><div class="modal-field-val">${formatRich(card.summary)}</div></div>
+        <div class="modal-field"><div class="modal-field-label">Какой инцидент предотвращаем</div><div class="modal-field-val">${formatRich(card.incident)}</div></div>
+        <div class="modal-field"><div class="modal-field-label">Когда обязательно / рекомендуется</div><div class="modal-field-val">${formatRich(card.when)}</div></div>
+        <div class="modal-field"><div class="modal-field-label">Что получает заказчик</div><div class="modal-field-val">${formatRich(card.outcome)}</div></div>
+        <div class="two-col" style="margin-bottom:14px;">
+          <div class="pb-meta-box"><h4>Уровень «Экспресс» (1–2 дня)</h4>${formatRich(card.express)}</div>
+          <div class="pb-meta-box"><h4>Уровень «Стандарт» (от 3–5 дней)</h4>${formatRich(card.standard)}</div>
+        </div>
+        <div class="modal-field"><div class="modal-field-label">Что нужно от команды / стенда</div><div class="modal-field-val">${formatRich(card.prereq)}</div></div>
+        <div class="modal-field"><div class="modal-field-label">Граница подхода</div><div class="modal-field-val">${formatRich(card.boundary)}</div></div>
+      `;
+    } else {
+      body.innerHTML = `
+        ${(pb.prep || pb.mechanics) ? `
+          <div class="pb-meta">
+            ${pb.prep ? `<div class="pb-meta-box"><h4>Подготовка</h4>${formatRich(pb.prep)}</div>` : ""}
+            ${pb.mechanics ? `<div class="pb-meta-box"><h4>Механика выполнения</h4>${formatRich(pb.mechanics)}</div>` : ""}
+          </div>
+        ` : ""}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Уровень</th><th>Что проверяем и как делаем</th><th>Порог / критерий дефекта</th></tr>
+            </thead>
+            <tbody>
+              ${pb.checks.map(ch => `
+                <tr>
+                  <td><code>${escapeHtml(ch.id)}</code></td>
+                  <td><span class="lvl-pill ${ch.level === "Экспресс" ? "lvl-express" : "lvl-standard"}">${escapeHtml(ch.level)}</span></td>
+                  <td>${formatRich(ch.check)}</td>
+                  <td>${formatRich(ch.oracle)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+  }
+
+  document.querySelector(".modal-tabs").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-mtab]");
+    if (!t) return;
+    state.modalTab = t.dataset.mtab;
+    renderModalBody();
+  });
+  document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+  document.getElementById("detailModal").addEventListener("click", (e) => {
+    if (e.target.id === "detailModal") closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.modalCode) closeModal();
+  });
+
+  // Init all views
+  renderBuilderControls();
+  renderBuilderResult();
+  renderCatalog();
+  initPlaybookFilters();
+  renderPlaybooks();
+  renderTools();
+  renderStandards();
+})();
