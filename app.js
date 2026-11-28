@@ -104,9 +104,17 @@
     return card.allowedLayers.some(l => state.layers.has(l));
   }
 
+  const layerActivates = {
+    L1: ["C1", "C3"],
+    L2: ["C2", "C3", "R2"],
+    L3: ["C4", "C2"],
+    L4: ["R1", "S1"],
+    L5: ["V1", "V3"],
+  };
+
   function computeScope() {
     const macro = DATA.macroTypes.find(x => x.id === state.macroId);
-    const reasons = new Map(); // code -> { reasonType, label }
+    const reasons = new Map(); // code -> { type, label }
 
     if (macro) {
       macro.priority.forEach(c => {
@@ -115,6 +123,14 @@
         }
       });
     }
+
+    state.layers.forEach(lid => {
+      (layerActivates[lid] || []).forEach(c => {
+        if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
+          reasons.set(c, { type: "layer", label: `По слою ${lid}` });
+        }
+      });
+    });
 
     state.triggers.forEach(qid => {
       const q = DATA.triggers.find(x => x.id === qid);
@@ -157,11 +173,14 @@
     `).join("");
 
     const layerBox = document.getElementById("layerSelector");
-    layerBox.innerHTML = DATA.techLayers.map(l => `
-      <button class="chip ${state.layers.has(l.id) ? "active" : ""}" data-layer="${l.id}">
-        ${escapeHtml(l.name)}
-      </button>
-    `).join("");
+    layerBox.innerHTML = DATA.techLayers.map(l => {
+      const adds = (layerActivates[l.id] || []).join(", ");
+      return `
+        <button class="chip ${state.layers.has(l.id) ? "active" : ""}" data-layer="${l.id}" title="Добавляет при выборе: ${adds}">
+          ${escapeHtml(l.name)} <span style="opacity:0.7;font-size:11px">(${adds})</span>
+        </button>
+      `;
+    }).join("");
 
     const trigBox = document.getElementById("triggerSelector");
     trigBox.innerHTML = DATA.triggers.map(t => `
@@ -202,7 +221,7 @@
     }
 
     listEl.innerHTML = items.map(({ card, reason }) => {
-      const cls = reason.type === "prio" ? "reason-prio" : reason.type === "zt" ? "reason-zt" : "reason-trig";
+      const cls = reason.type === "prio" ? "reason-prio" : reason.type === "layer" ? "reason-layer" : reason.type === "zt" ? "reason-zt" : "reason-trig";
       return `
         <div class="res-row" data-open-card="${card.code}">
           <div class="res-row-left">
