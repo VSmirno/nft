@@ -22,6 +22,7 @@
     pbLevel: "ALL",
     pbSearch: "",
     toolStatus: "ALL",
+    docsCat: "ALL",
     modalCode: null,
     modalTab: "business",
   };
@@ -622,10 +623,156 @@
     if (e.target.id === "detailModal") closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.modalCode) closeModal();
+    if (e.key === "Escape") {
+      if (state.modalCode) closeModal();
+      if (!document.getElementById("docModal").hidden) closeDocModal();
+    }
+  });
+
+  // Overview 2-axis macro list
+  function renderOverviewMacros() {
+    const box = document.getElementById("overviewMacroList");
+    if (!box) return;
+    box.innerHTML = DATA.macroTypes.map(m => `
+      <button class="axis-item axis-item-btn" data-overview-macro="${m.id}">
+        <strong>${escapeHtml(m.name)}</strong>
+        <span>${escapeHtml(m.examples)}</span>
+      </button>
+    `).join("");
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-overview-macro]");
+      if (!btn) return;
+      selectMacro(btn.dataset.overviewMacro);
+      switchTab("builder");
+    });
+  }
+
+  // --- DOCS (.MD) & MARKDOWN VIEWER ---
+  function renderMarkdownDoc(md) {
+    const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+    const html = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      const s = line.trim();
+      if (!s) { i++; continue; }
+      if (s === "---") { html.push("<hr>"); i++; continue; }
+      if (s.startsWith("# ")) { html.push(`<h1>${formatRich(s.slice(2))}</h1>`); i++; continue; }
+      if (s.startsWith("## ")) { html.push(`<h2>${formatRich(s.slice(3))}</h2>`); i++; continue; }
+      if (s.startsWith("### ")) { html.push(`<h3>${formatRich(s.slice(4))}</h3>`); i++; continue; }
+      if (s.startsWith("> ")) {
+        const bq = [];
+        while (i < lines.length && lines[i].trim().startsWith("> ")) {
+          bq.push(lines[i].trim().slice(2));
+          i++;
+        }
+        html.push(`<blockquote>${formatRich(bq.join("\n"))}</blockquote>`);
+        continue;
+      }
+      if (s.startsWith("|")) {
+        const tbl = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          tbl.push(lines[i].trim());
+          i++;
+        }
+        const parsed = [];
+        tbl.forEach(r => {
+          const cells = r.replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          if (!cells.every(c => /^:?-{2,}:?$/.test(c))) parsed.push(cells);
+        });
+        if (parsed.length >= 2) {
+          html.push(`<div class="table-wrap"><table class="data-table"><thead><tr>${parsed[0].map(c => `<th>${formatRich(c)}</th>`).join("")}</tr></thead><tbody>${parsed.slice(1).map(row => `<tr>${row.map(c => `<td>${formatRich(c.replace(/<br>/g, "\n"))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+        }
+        continue;
+      }
+      if (/^[-*]\s+/.test(s)) {
+        const items = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+          items.push(`<li>${formatRich(lines[i].trim().replace(/^[-*]\s+/, ""))}</li>`);
+          i++;
+        }
+        html.push(`<ul>${items.join("")}</ul>`);
+        continue;
+      }
+      if (/^\d+\.\s+/.test(s)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          items.push(`<li>${formatRich(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
+          i++;
+        }
+        html.push(`<ol>${items.join("")}</ol>`);
+        continue;
+      }
+      const para = [];
+      while (i < lines.length) {
+        const cur = lines[i].trim();
+        if (!cur || cur === "---" || cur.startsWith("#") || cur.startsWith("> ") || cur.startsWith("|") || /^[-*]\s+/.test(cur) || /^\d+\.\s+/.test(cur)) break;
+        para.push(cur);
+        i++;
+      }
+      html.push(`<p>${formatRich(para.join(" "))}</p>`);
+    }
+    return html.join("");
+  }
+
+  function renderDocs() {
+    const grid = document.getElementById("docsGrid");
+    if (!grid || !DATA.docs) return;
+    const filtered = DATA.docs.filter(d => state.docsCat === "ALL" || d.category === state.docsCat);
+    grid.innerHTML = filtered.map(d => `
+      <article class="doc-card">
+        <div class="doc-card-head">
+          <span class="card-tag tag-accent" style="margin-bottom:0">${escapeHtml(d.category)}</span>
+          <span class="doc-size">${d.sizeKb} КБ</span>
+        </div>
+        <h3>${escapeHtml(d.title)}</h3>
+        <div class="doc-card-file">${escapeHtml(d.path)}</div>
+        <p>${escapeHtml(d.desc)}</p>
+        <div class="doc-card-actions">
+          <button class="btn btn-primary btn-sm" data-view-doc="${escapeHtml(d.file)}">Просмотреть</button>
+          <a class="btn btn-outline btn-sm" href="./${encodeURI(d.path)}" download="${escapeHtml(d.file)}">Скачать .md</a>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function openDocModal(file) {
+    const doc = (DATA.docs || []).find(d => d.file === file);
+    if (!doc) return;
+    document.getElementById("docModalCat").textContent = doc.category;
+    document.getElementById("docModalFile").textContent = doc.path;
+    document.getElementById("docModalTitle").textContent = doc.title;
+    const dl = document.getElementById("docModalDownload");
+    dl.href = `./${encodeURI(doc.path)}`;
+    dl.download = doc.file;
+    document.getElementById("docModalBody").innerHTML = renderMarkdownDoc(doc.content);
+    document.getElementById("docModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDocModal() {
+    document.getElementById("docModal").hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("docsFilterPills")?.addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-cat]");
+    if (!pill) return;
+    state.docsCat = pill.dataset.cat;
+    document.querySelectorAll("#docsFilterPills .pill").forEach(p => p.classList.toggle("active", p === pill));
+    renderDocs();
+  });
+  document.getElementById("docsGrid")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-view-doc]");
+    if (btn) openDocModal(btn.dataset.viewDoc);
+  });
+  document.getElementById("docModalCloseBtn")?.addEventListener("click", closeDocModal);
+  document.getElementById("docModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "docModal") closeDocModal();
   });
 
   // Init all views
+  renderOverviewMacros();
   renderBuilderControls();
   renderBuilderResult();
   renderCatalog();
@@ -633,4 +780,5 @@
   renderPlaybooks();
   renderTools();
   renderStandards();
+  renderDocs();
 })();

@@ -22,11 +22,12 @@
 
       <nav class="nav-tabs" id="mainNav" aria-label="Разделы методологии">
         <button class="nav-tab active" data-tab="overview">Обзор</button>
-        <button class="nav-tab" data-tab="builder">Конструктор скоупа</button>
-        <button class="nav-tab" data-tab="catalog">Каталог (14 видов)</button>
+        <button class="nav-tab" data-tab="builder">Конструктор</button>
+        <button class="nav-tab" data-tab="catalog">Каталог (14)</button>
         <button class="nav-tab" data-tab="playbooks">Плейбуки QA</button>
         <button class="nav-tab" data-tab="tools">Инструменты и ИБ</button>
-        <button class="nav-tab" data-tab="standards">Приёмка и стандарты</button>
+        <button class="nav-tab" data-tab="standards">Приёмка и ГОСТ</button>
+        <button class="nav-tab" data-tab="docs">Документы (.md)</button>
       </nav>
 
       <div class="topbar-actions">
@@ -95,6 +96,33 @@
             <div class="card-tag tag-green">Результат для куратора</div>
             <h3>Прозрачный скоуп и защита находок</h3>
             <p>Вместо громоздких отчётов — быстрый выбор по макро-типу и 8 вопросам, два понятных уровня глубины и чёткая классификация «Дефект vs Риск» до старта работ.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Принцип подбора: две оси классификации</h2>
+          <p>Мы не используем одинаковый шаблон для всех систем. Набор дополнительных проверок собирается на пересечении <strong>назначения системы</strong> и её <strong>технической архитектуры</strong>.</p>
+        </div>
+        <div class="two-col">
+          <div class="info-card axis-card">
+            <div class="card-tag tag-accent">Ось 1 · Бизнес-логика и назначение</div>
+            <h3>5 категорий систем (типовые профили)</h3>
+            <p style="margin-bottom: 12px;">Определяют предметные риски (оплата, согласование, массовые граждане, миграция данных). Кликните по категории, чтобы открыть её в конструкторе:</p>
+            <div class="axis-list" id="overviewMacroList"></div>
+          </div>
+          <div class="info-card axis-card">
+            <div class="card-tag tag-green">Ось 2 · Техническая составляющая</div>
+            <h3>5 архитектурных слоёв (для гибридов)</h3>
+            <p style="margin-bottom: 12px;">Если у системы есть веб-портал, мобильный клиент и API — подключаются проверки для каждого слоя независимо от её названия:</p>
+            <div class="axis-list">
+              <div class="axis-item"><strong>L1. Веб-интерфейс (Web UI)</strong><span>Скорость загрузки (Lighthouse), кросс-браузерность, масштаб 125–200%, несколько вкладок, доступность по ГОСТ</span></div>
+              <div class="axis-item"><strong>L2. Мобильное приложение (Mobile)</strong><span>Расход батареи и памяти, плохая сеть и офлайн-очередь, звонки, сворачивание и прерывания</span></div>
+              <div class="axis-item"><strong>L3. Настольный клиент (Desktop / АРМ)</strong><span>Совместимость с Astra/РЕД ОС, СКЗИ/ЭП, сосуществование с антивирусами и DLP, длительные сессии</span></div>
+              <div class="axis-item"><strong>L4. Сервер / API / Интеграционная шина</strong><span>Гонки запросов, двойные отправки, подмена ID и прав на API (IDOR/BFLA), таймауты смежников</span></div>
+              <div class="axis-item"><strong>L5. Данные, отчётность и миграция</strong><span>Деградация на 500+ записях (Data Volume), сверка миграции, печатные формы и экспорты</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -387,7 +415,44 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 7: DOCS (.MD) -->
+    <section class="tab-panel" id="tab-docs">
+      <div class="section-head">
+        <h2>Исходные документы методологии (папка <code>docs/</code>)</h2>
+        <p>Все текстовые материалы в формате Markdown доступны для чтения прямо на сайте и для скачивания в один клик.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-pills" id="docsFilterPills">
+          <button class="pill active" data-cat="ALL">Все (11)</button>
+          <button class="pill" data-cat="Методология и бизнес">Методология и бизнес</button>
+          <button class="pill" data-cat="Стандарты и ИБ">Стандарты и ИБ</button>
+          <button class="pill" data-cat="Плейбуки QA">Плейбуки QA</button>
+        </div>
+      </div>
+
+      <div class="docs-grid" id="docsGrid"></div>
+    </section>
   </main>
+
+  <!-- MARKDOWN DOC VIEWER MODAL -->
+  <div class="modal-backdrop" id="docModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="badge group-v" id="docModalCat">Документ</span>
+          <span class="modal-group" id="docModalFile">docs/file.md</span>
+          <h2 id="docModalTitle">Название документа</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <a class="btn btn-primary btn-sm" id="docModalDownload" href="#" download>Скачать .md</a>
+          <button class="btn btn-ghost btn-icon" id="docModalCloseBtn" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="modal-body md-view" id="docModalBody"></div>
+    </div>
+  </div>
 
   <!-- DETAIL MODAL -->
   <div class="modal-backdrop" id="detailModal" hidden>
