@@ -750,5 +750,7 @@ code {
   }
   body { background: #fff; color: #000; }
   .builder-layout { grid-template-columns: 1fr; }
+  .result-sticky { position: static !important; }
+  .result-list, .table-wrap { max-height: none !important; overflow: visible !important; }
   .panel, .info-card, .kind-card, .pb-section { box-shadow: none; break-inside: avoid; }
 }

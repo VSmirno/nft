@@ -112,12 +112,38 @@
     L5: ["V1", "V3"],
   };
 
+  function pluralKinds(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return "вид";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "вида";
+    return "видов";
+  }
+
+  // Which trigger questions govern specific testing kinds
+  const triggerControlledKinds = new Set();
+  DATA.triggers.forEach(t => t.activates.forEach(c => triggerControlledKinds.add(c)));
+
   function computeScope() {
     const macro = DATA.macroTypes.find(x => x.id === state.macroId);
     const reasons = new Map(); // code -> { type, label }
+    const effectiveDepth = state.zeroTolerance ? "standard" : state.depth;
+
+    if (state.layers.size === 0) {
+      return { macro, items: [], effectiveDepth };
+    }
+
+    // Kinds explicitly activated by currently checked trigger questions
+    const activeFromTriggers = new Set();
+    state.triggers.forEach(qid => {
+      const q = DATA.triggers.find(x => x.id === qid);
+      if (q) q.activates.forEach(c => activeFromTriggers.add(c));
+    });
 
     if (macro) {
       macro.priority.forEach(c => {
+        // If a kind is controlled by a trigger question and the user unchecked it, respect the user's choice
+        if (triggerControlledKinds.has(c) && !activeFromTriggers.has(c)) return;
         if (isKindCompatibleWithLayers(c)) {
           reasons.set(c, { type: "prio", label: "Приоритетно по пресету" });
         }
@@ -126,6 +152,7 @@
 
     state.layers.forEach(lid => {
       (layerActivates[lid] || []).forEach(c => {
+        if (triggerControlledKinds.has(c) && !activeFromTriggers.has(c)) return;
         if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
           reasons.set(c, { type: "layer", label: `По слою ${lid}` });
         }
@@ -144,15 +171,12 @@
 
     if (state.zeroTolerance) {
       ["U2", "C1", "C3"].forEach(c => {
-        if (isKindCompatibleWithLayers(c)) {
-          if (!reasons.has(c)) {
-            reasons.set(c, { type: "zt", label: "Нулевая терпимость" });
-          }
+        if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
+          reasons.set(c, { type: "zt", label: "Нулевая терпимость" });
         }
       });
     }
 
-    const effectiveDepth = state.zeroTolerance ? "standard" : state.depth;
     const items = [];
     DATA.cards.forEach(card => {
       if (reasons.has(card.code)) {
@@ -207,7 +231,10 @@
 
     document.getElementById("resCount").textContent = items.length;
     document.getElementById("resLevel").textContent = effectiveDepth === "standard" ? "Стандарт" : "Экспресс";
-    document.getElementById("resDays").textContent = items.length ? `${minDays}–${maxDays} дн.` : "0 дн.";
+    document.getElementById("resDays").textContent = items.length ? `${minDays}–${maxDays} чел.-дн.` : "0 чел.-дн.";
+
+    document.getElementById("copyOfferBtn").disabled = items.length === 0;
+    document.getElementById("printOfferBtn").disabled = items.length === 0;
 
     document.querySelectorAll("#depthSegmented .seg-btn").forEach(btn => {
       btn.disabled = state.zeroTolerance;
@@ -294,7 +321,7 @@
       `Слои: ${layersNames || "не выбраны"}`,
       `Режим критичности: ${state.zeroTolerance ? "Нулевая терпимость к дефектам (повышенные критерии приёмки)" : "Стандартный"}`,
       `Глубина проверок: ${depthLabel}`,
-      `Ориентир совокупного объёма: ${minDays}–${maxDays} чел.-дней (${items.length} видов)`,
+      `Ориентир совокупного объёма: ${minDays}–${maxDays} чел.-дней (${items.length} ${pluralKinds(items.length)})`,
       ``,
       `Предлагаемый состав работ:`
     ];
