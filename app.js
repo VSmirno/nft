@@ -258,7 +258,7 @@
       const parts = [];
       if (added.length) parts.push(`добавлено: ${added.join(", ")}`);
       if (removed.length) parts.push(`убрано: ${removed.join(", ")}`);
-      deltaEl.textContent = parts.length ? `${lastActionHint} → ${parts.join("; ")}` : `${lastActionHint} (все подходящие виды уже включены в список)`;
+      deltaEl.textContent = parts.length ? `${lastActionHint} → ${parts.join("; ")}` : `${lastActionHint} (состав не изменился: эти виды также нужны для других выбранных слоёв или ответов опросника)`;
       deltaEl.hidden = false;
     } else {
       deltaEl.hidden = true;
