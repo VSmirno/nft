@@ -418,7 +418,7 @@
             </div>
           </div>
           <p class="kind-card-summary">${formatRich(previewSummary)}</p>
-          <div class="kind-card-incident"><strong>Предотвращаемый инцидент:</strong> ${formatRich(c.incident)}</div>
+          <div class="kind-card-incident"><div class="kind-card-incident-inner"><strong>Предотвращаемый инцидент:</strong> ${formatRich(c.incident)}</div></div>
           <div class="kind-card-foot">
             <span>Плейбук: ${pbCount} проверок</span>
             <span class="link-more">Карточка и чек-лист →</span>
