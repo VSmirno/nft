@@ -113,6 +113,17 @@
     L5: ["V1", "V3"],
   };
 
+  const layerShortLabel = {
+    L1: "Для Веб-интерфейса",
+    L2: "Для Мобильного",
+    L3: "Для Desktop / АРМ",
+    L4: "Для Сервера / API",
+    L5: "Для Данных / Отчётов",
+  };
+
+  let prevScopeCodes = new Set();
+  let lastActionHint = "";
+
   function pluralKinds(n) {
     const mod10 = n % 10;
     const mod100 = n % 100;
@@ -143,19 +154,18 @@
 
     if (macro) {
       macro.priority.forEach(c => {
-        // If a kind is controlled by a trigger question and the user unchecked it, respect the user's choice
         if (triggerControlledKinds.has(c) && !activeFromTriggers.has(c)) return;
         if (isKindCompatibleWithLayers(c)) {
-          reasons.set(c, { type: "prio", label: "Приоритетно по пресету" });
+          reasons.set(c, { type: "prio", label: "Приоритетно по профилю" });
         }
       });
     }
 
+    // Active technical layers ALWAYS add their characteristic testing kinds
     state.layers.forEach(lid => {
       (layerActivates[lid] || []).forEach(c => {
-        if (triggerControlledKinds.has(c) && !activeFromTriggers.has(c)) return;
         if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
-          reasons.set(c, { type: "layer", label: `По слою ${lid}` });
+          reasons.set(c, { type: "layer", label: layerShortLabel[lid] || lid });
         }
       });
     });
@@ -198,14 +208,11 @@
     `).join("");
 
     const layerBox = document.getElementById("layerSelector");
-    layerBox.innerHTML = DATA.techLayers.map(l => {
-      const adds = (layerActivates[l.id] || []).join(", ");
-      return `
-        <button class="chip ${state.layers.has(l.id) ? "active" : ""}" data-layer="${l.id}" title="Добавляет при выборе: ${adds}">
-          ${escapeHtml(l.name)} <span style="opacity:0.7;font-size:11px">(${adds})</span>
-        </button>
-      `;
-    }).join("");
+    layerBox.innerHTML = DATA.techLayers.map(l => `
+      <button class="chip ${state.layers.has(l.id) ? "active" : ""}" data-layer="${l.id}">
+        ${escapeHtml(l.name)}
+      </button>
+    `).join("");
 
     const trigBox = document.getElementById("triggerSelector");
     trigBox.innerHTML = DATA.triggers.map(t => `
@@ -242,16 +249,34 @@
       btn.classList.toggle("active", btn.dataset.depth === effectiveDepth);
     });
 
+    const currentCodes = new Set(items.map(i => i.card.code));
+    const added = items.filter(i => !prevScopeCodes.has(i.card.code)).map(i => i.card.code);
+    const removed = [...prevScopeCodes].filter(c => !currentCodes.has(c));
+
+    const deltaEl = document.getElementById("scopeDelta");
+    if (lastActionHint) {
+      const parts = [];
+      if (added.length) parts.push(`добавлено: ${added.join(", ")}`);
+      if (removed.length) parts.push(`убрано: ${removed.join(", ")}`);
+      deltaEl.textContent = parts.length ? `${lastActionHint} → ${parts.join("; ")}` : `${lastActionHint} (все подходящие виды уже включены в список)`;
+      deltaEl.hidden = false;
+    } else {
+      deltaEl.hidden = true;
+    }
+
     const listEl = document.getElementById("resultList");
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="kind-card-summary">Отметьте хотя бы один слой и фактор риска слева.</div>`;
+      listEl.innerHTML = `<div class="kind-card-summary">Отметьте хотя бы один технологический слой и фактор риска слева.</div>`;
+      prevScopeCodes = currentCodes;
+      lastActionHint = "";
       return;
     }
 
     listEl.innerHTML = items.map(({ card, reason }) => {
       const cls = reason.type === "prio" ? "reason-prio" : reason.type === "layer" ? "reason-layer" : reason.type === "zt" ? "reason-zt" : "reason-trig";
+      const isNew = prevScopeCodes.size > 0 && !prevScopeCodes.has(card.code) ? "is-new" : "";
       return `
-        <div class="res-row" data-open-card="${card.code}">
+        <div class="res-row ${isNew}" data-open-card="${card.code}">
           <div class="res-row-left">
             <span class="badge ${card.groupClass}">${card.code}</span>
             <span class="res-row-title" title="${escapeHtml(card.title)}">${escapeHtml(card.title)}</span>
@@ -260,20 +285,33 @@
         </div>
       `;
     }).join("");
+
+    prevScopeCodes = currentCodes;
+    lastActionHint = "";
   }
 
   // Builder events
   document.getElementById("macroSelector").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-macro]");
-    if (btn) selectMacro(btn.dataset.macro);
+    if (btn) {
+      lastActionHint = "";
+      selectMacro(btn.dataset.macro);
+    }
   });
 
   document.getElementById("layerSelector").addEventListener("click", (e) => {
     const chip = e.target.closest("[data-layer]");
     if (!chip) return;
     const id = chip.dataset.layer;
-    if (state.layers.has(id)) state.layers.delete(id);
-    else state.layers.add(id);
+    const layerObj = DATA.techLayers.find(l => l.id === id);
+    const layerName = layerObj ? layerObj.name : id;
+    if (state.layers.has(id)) {
+      state.layers.delete(id);
+      lastActionHint = `Отключён слой «${layerName}»`;
+    } else {
+      state.layers.add(id);
+      lastActionHint = `Включён слой «${layerName}»`;
+    }
     renderBuilderControls();
     renderBuilderResult();
   });
@@ -283,6 +321,7 @@
     if (!cb) return;
     if (cb.checked) state.triggers.add(cb.dataset.trig);
     else state.triggers.delete(cb.dataset.trig);
+    lastActionHint = cb.checked ? "Включён фактор риска" : "Снят фактор риска";
     renderBuilderResult();
   });
 
