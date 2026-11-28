@@ -39,6 +39,10 @@
   function formatRich(str) {
     if (!str) return "";
     let out = escapeHtml(str);
+    out = out.replace(/\[([^\]]+)\]\(([^)]+\.md)\)/g, (_, text, href) => {
+      const fn = href.replace(/^\.\//, "").split("/").pop();
+      return `<a href="#" class="doc-inline-link" data-doc-link="${fn}">${text}</a>`;
+    });
     out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
     out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -340,6 +344,8 @@
   document.getElementById("resetBuilderBtn").addEventListener("click", () => {
     state.zeroTolerance = false;
     state.depth = "express";
+    prevScopeCodes = new Set();
+    lastActionHint = "";
     selectMacro("g2c");
   });
 
@@ -616,8 +622,8 @@
         <div class="modal-field"><div class="modal-field-label">Когда обязательно / рекомендуется</div><div class="modal-field-val">${formatRich(card.when)}</div></div>
         <div class="modal-field"><div class="modal-field-label">Что получает заказчик</div><div class="modal-field-val">${formatRich(card.outcome)}</div></div>
         <div class="two-col" style="margin-bottom:14px;">
-          <div class="pb-meta-box"><h4>Уровень «Экспресс» (1–2 дня)</h4>${formatRich(card.express)}</div>
-          <div class="pb-meta-box"><h4>Уровень «Стандарт» (от 3–5 дней)</h4>${formatRich(card.standard)}</div>
+          <div class="pb-meta-box" style="${state.zeroTolerance ? "opacity:0.55;" : ""}"><h4>Уровень «Экспресс» (1–2 дня)</h4>${formatRich(card.express)}</div>
+          <div class="pb-meta-box" style="${state.zeroTolerance ? "border-color:var(--danger);" : ""}"><h4>Уровень «Стандарт» (от 3–5 дней)${state.zeroTolerance ? " · Активен (Нулевая терпимость)" : ""}</h4>${formatRich(card.standard)}</div>
         </div>
         <div class="modal-field"><div class="modal-field-label">Что нужно от команды / стенда</div><div class="modal-field-val">${formatRich(card.prereq)}</div></div>
         <div class="modal-field"><div class="modal-field-label">Граница подхода</div><div class="modal-field-val">${formatRich(card.boundary)}</div></div>
@@ -726,18 +732,36 @@
       }
       if (/^[-*]\s+/.test(s)) {
         const items = [];
-        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
-          items.push(`<li>${formatRich(lines[i].trim().replace(/^[-*]\s+/, ""))}</li>`);
-          i++;
+        while (i < lines.length) {
+          const curRaw = lines[i];
+          const curTrim = curRaw.trim();
+          if (/^\s{2,}[-*]\s+/.test(curRaw)) {
+            items.push(`<li class="sub-li">${formatRich(curTrim.replace(/^[-*]\s+/, ""))}</li>`);
+            i++;
+          } else if (/^[-*]\s+/.test(curTrim)) {
+            items.push(`<li>${formatRich(curTrim.replace(/^[-*]\s+/, ""))}</li>`);
+            i++;
+          } else {
+            break;
+          }
         }
         html.push(`<ul>${items.join("")}</ul>`);
         continue;
       }
       if (/^\d+\.\s+/.test(s)) {
         const items = [];
-        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-          items.push(`<li>${formatRich(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
-          i++;
+        while (i < lines.length) {
+          const curRaw = lines[i];
+          const curTrim = curRaw.trim();
+          if (/^\s{2,}[-*]\s+/.test(curRaw)) {
+            items.push(`<li class="sub-li">${formatRich(curTrim.replace(/^[-*]\s+/, ""))}</li>`);
+            i++;
+          } else if (/^\d+\.\s+/.test(curTrim)) {
+            items.push(`<li>${formatRich(curTrim.replace(/^\d+\.\s+/, ""))}</li>`);
+            i++;
+          } else {
+            break;
+          }
         }
         html.push(`<ol>${items.join("")}</ol>`);
         continue;
@@ -808,6 +832,12 @@
   document.getElementById("docModalCloseBtn")?.addEventListener("click", closeDocModal);
   document.getElementById("docModal")?.addEventListener("click", (e) => {
     if (e.target.id === "docModal") closeDocModal();
+  });
+  document.getElementById("docModalBody")?.addEventListener("click", (e) => {
+    const lnk = e.target.closest("[data-doc-link]");
+    if (!lnk) return;
+    e.preventDefault();
+    openDocModal(lnk.dataset.docLink);
   });
 
   // Init all views

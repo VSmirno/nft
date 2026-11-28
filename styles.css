@@ -810,6 +810,8 @@ code {
 .md-view p { margin: 0 0 10px; font-size: 14px; color: var(--text-muted); }
 .md-view ul, .md-view ol { margin: 0 0 12px; padding-left: 22px; font-size: 14px; color: var(--text-muted); }
 .md-view li { margin-bottom: 4px; }
+.md-view li.sub-li { margin-left: 22px; list-style-type: circle; }
+.doc-inline-link { color: var(--primary); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
 .md-view blockquote {
   margin: 10px 0 14px;
   padding: 10px 14px;
