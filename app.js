@@ -114,11 +114,11 @@
   };
 
   const layerShortLabel = {
-    L1: "Для Веб-интерфейса",
-    L2: "Для Мобильного",
-    L3: "Для Desktop / АРМ",
-    L4: "Для Сервера / API",
-    L5: "Для Данных / Отчётов",
+    L1: "Из-за технологии (Веб)",
+    L2: "Из-за технологии (Мобайл)",
+    L3: "Из-за технологии (Desktop)",
+    L4: "Из-за технологии (API)",
+    L5: "Из-за технологии (Данные)",
   };
 
   let prevScopeCodes = new Set();
@@ -156,7 +156,7 @@
       macro.priority.forEach(c => {
         if (triggerControlledKinds.has(c) && !activeFromTriggers.has(c)) return;
         if (isKindCompatibleWithLayers(c)) {
-          reasons.set(c, { type: "prio", label: "Приоритетно по профилю" });
+          reasons.set(c, { type: "prio", label: "База для этого типа системы" });
         }
       });
     }
@@ -175,7 +175,7 @@
       if (!q) return;
       q.activates.forEach(c => {
         if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
-          reasons.set(c, { type: "trig", label: "По фактору риска" });
+          reasons.set(c, { type: "trig", label: "По ответу на опросник" });
         }
       });
     });
@@ -183,7 +183,7 @@
     if (state.zeroTolerance) {
       ["U2", "C1", "C3"].forEach(c => {
         if (isKindCompatibleWithLayers(c) && !reasons.has(c)) {
-          reasons.set(c, { type: "zt", label: "Нулевая терпимость" });
+          reasons.set(c, { type: "zt", label: "Требует «Нулевая терпимость»" });
         }
       });
     }
