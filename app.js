@@ -404,6 +404,10 @@
 
     grid.innerHTML = filtered.map(c => {
       const pbCount = (DATA.playbooks[c.code]?.checks || []).length;
+      const firstLine = c.summary.split("\n")[0];
+      const previewSummary = firstLine.length < c.summary.length
+        ? `${firstLine} …`
+        : c.summary;
       return `
         <article class="kind-card" data-code="${c.code}">
           <div class="kind-card-head">
@@ -413,7 +417,7 @@
               <h3 class="kind-card-title">${escapeHtml(c.title)}</h3>
             </div>
           </div>
-          <p class="kind-card-summary">${formatRich(c.summary)}</p>
+          <p class="kind-card-summary">${formatRich(previewSummary)}</p>
           <div class="kind-card-incident"><strong>Предотвращаемый инцидент:</strong> ${formatRich(c.incident)}</div>
           <div class="kind-card-foot">
             <span>Плейбук: ${pbCount} проверок</span>
@@ -480,16 +484,16 @@
         </div>
         ${(pb.prep || pb.mechanics) ? `
           <div class="pb-meta">
-            ${pb.prep ? `<div class="pb-meta-box"><h4>Подготовка</h4>${formatRich(pb.prep)}</div>` : ""}
-            ${pb.mechanics ? `<div class="pb-meta-box"><h4>Механика выполнения</h4>${formatRich(pb.mechanics)}</div>` : ""}
+            ${pb.prep ? `<div class="pb-meta-box md-view"><h4>Подготовка</h4>${renderMarkdownDoc(pb.prep)}</div>` : ""}
+            ${pb.mechanics ? `<div class="pb-meta-box md-view"><h4>Механика выполнения</h4>${renderMarkdownDoc(pb.mechanics)}</div>` : ""}
           </div>
         ` : ""}
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th style="width:90px">ID</th>
-                <th style="width:110px">Уровень</th>
+                <th style="width:88px;white-space:nowrap">ID</th>
+                <th style="width:110px;white-space:nowrap">Уровень</th>
                 <th>Что проверяем и как делаем</th>
                 <th>Порог / критерий дефекта (оракул)</th>
               </tr>
@@ -497,7 +501,7 @@
             <tbody>
               ${checks.map(ch => `
                 <tr>
-                  <td><code>${escapeHtml(ch.id)}</code></td>
+                  <td class="pb-id-cell"><code>${escapeHtml(ch.id)}</code></td>
                   <td><span class="lvl-pill ${ch.level === "Экспресс" ? "lvl-express" : "lvl-standard"}">${escapeHtml(ch.level)}</span></td>
                   <td>${formatRich(ch.check)}</td>
                   <td>${formatRich(ch.oracle)}</td>
@@ -617,9 +621,9 @@
 
     if (state.modalTab === "business") {
       body.innerHTML = `
-        <div class="modal-field"><div class="modal-field-label">Что проверяем простым языком</div><div class="modal-field-val">${formatRich(card.summary)}</div></div>
+        <div class="modal-field"><div class="modal-field-label">Что проверяем простым языком</div><div class="modal-field-val md-view">${renderMarkdownDoc(card.summary)}</div></div>
         <div class="modal-field"><div class="modal-field-label">Какой инцидент предотвращаем</div><div class="modal-field-val">${formatRich(card.incident)}</div></div>
-        <div class="modal-field"><div class="modal-field-label">Когда обязательно / рекомендуется</div><div class="modal-field-val">${formatRich(card.when)}</div></div>
+        <div class="modal-field"><div class="modal-field-label">Когда обязательно / рекомендуется</div><div class="modal-field-val md-view">${renderMarkdownDoc(card.when)}</div></div>
         <div class="modal-field"><div class="modal-field-label">Что получает заказчик</div><div class="modal-field-val">${formatRich(card.outcome)}</div></div>
         <div class="two-col" style="margin-bottom:14px;">
           <div class="pb-meta-box" style="${state.zeroTolerance ? "opacity:0.55;" : ""}"><h4>Уровень «Экспресс» (1–2 дня)</h4>${formatRich(card.express)}</div>
@@ -632,19 +636,19 @@
       body.innerHTML = `
         ${(pb.prep || pb.mechanics) ? `
           <div class="pb-meta">
-            ${pb.prep ? `<div class="pb-meta-box"><h4>Подготовка</h4>${formatRich(pb.prep)}</div>` : ""}
-            ${pb.mechanics ? `<div class="pb-meta-box"><h4>Механика выполнения</h4>${formatRich(pb.mechanics)}</div>` : ""}
+            ${pb.prep ? `<div class="pb-meta-box md-view"><h4>Подготовка</h4>${renderMarkdownDoc(pb.prep)}</div>` : ""}
+            ${pb.mechanics ? `<div class="pb-meta-box md-view"><h4>Механика выполнения</h4>${renderMarkdownDoc(pb.mechanics)}</div>` : ""}
           </div>
         ` : ""}
         <div class="table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>ID</th><th>Уровень</th><th>Что проверяем и как делаем</th><th>Порог / критерий дефекта</th></tr>
+              <tr><th style="width:88px;white-space:nowrap">ID</th><th style="width:108px;white-space:nowrap">Уровень</th><th>Что проверяем и как делаем</th><th>Порог / критерий дефекта</th></tr>
             </thead>
             <tbody>
               ${pb.checks.map(ch => `
                 <tr>
-                  <td><code>${escapeHtml(ch.id)}</code></td>
+                  <td class="pb-id-cell"><code>${escapeHtml(ch.id)}</code></td>
                   <td><span class="lvl-pill ${ch.level === "Экспресс" ? "lvl-express" : "lvl-standard"}">${escapeHtml(ch.level)}</span></td>
                   <td>${formatRich(ch.check)}</td>
                   <td>${formatRich(ch.oracle)}</td>
@@ -789,7 +793,7 @@
           <span class="doc-size">${d.sizeKb} КБ</span>
         </div>
         <h3>${escapeHtml(d.title)}</h3>
-        <div class="doc-card-file">${escapeHtml(d.path)}</div>
+        <div class="doc-card-file" title="${escapeHtml(d.path)}">${escapeHtml(d.path)}</div>
         <p>${escapeHtml(d.desc)}</p>
         <div class="doc-card-actions">
           <button class="btn btn-primary btn-sm" data-view-doc="${escapeHtml(d.file)}">Просмотреть</button>
