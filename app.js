@@ -245,8 +245,11 @@
     document.getElementById("resLevel").textContent = effectiveDepth === "standard" ? "Стандарт" : "Экспресс";
     document.getElementById("resDays").textContent = items.length ? `${minDays}–${maxDays} чел.-дн.` : "0 чел.-дн.";
 
+    document.getElementById("openPitchBtn").disabled = items.length === 0;
     document.getElementById("copyOfferBtn").disabled = items.length === 0;
     document.getElementById("printOfferBtn").disabled = items.length === 0;
+
+    renderRadarBox(items, effectiveDepth);
 
     document.querySelectorAll("#depthSegmented .seg-btn").forEach(btn => {
       btn.disabled = state.zeroTolerance;
@@ -675,6 +678,7 @@
     if (e.key === "Escape") {
       if (state.modalCode) closeModal();
       if (!document.getElementById("docModal").hidden) closeDocModal();
+      if (!document.getElementById("pitchModal").hidden) closePitchModal();
     }
   });
 
@@ -843,6 +847,165 @@
     e.preventDefault();
     openDocModal(lnk.dataset.docLink);
   });
+
+  // --- SVG RISK RADAR & PITCH SLIDE ---
+  const radarAxes = [
+    { label: "Объёмы и отчёты", codes: ["V1", "V2", "V3"], base: 0.22 },
+    { label: "Конкуренция и сеть", codes: ["R1", "R2", "R3"], base: 0.2 },
+    { label: "Скорость и клиент", codes: ["C1", "C2", "C3"], base: 0.25 },
+    { label: "Отечественный стек", codes: ["C4"], base: 0.25 },
+    { label: "Гигиена доступа", codes: ["S1"], base: 0.2 },
+    { label: "Доступность и ЭД", codes: ["U1", "U2", "O1"], base: 0.22 },
+  ];
+
+  function buildRadarSvg(items, effectiveDepth, size = 250) {
+    const activeSet = new Set(items.map(i => i.card.code));
+    const depthMult = effectiveDepth === "standard" ? 1.0 : 0.78;
+    const cx = size / 2;
+    const cy = size / 2;
+    const rMax = size * 0.29;
+    const n = radarAxes.length;
+
+    const pt = (idx, ratio) => {
+      const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+      return [cx + rMax * ratio * Math.cos(ang), cy + rMax * ratio * Math.sin(ang)];
+    };
+
+    const rings = [0.25, 0.5, 0.75, 1].map(lvl => {
+      const pts = radarAxes.map((_, i) => pt(i, lvl).map(v => v.toFixed(1)).join(",")).join(" ");
+      return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+    }).join("");
+
+    const spokes = radarAxes.map((_, i) => {
+      const [x, y] = pt(i, 1);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" />`;
+    }).join("");
+
+    const basePts = radarAxes.map((ax, i) => pt(i, ax.base).map(v => v.toFixed(1)).join(",")).join(" ");
+    const propPts = radarAxes.map((ax, i) => {
+      const hit = ax.codes.filter(c => activeSet.has(c)).length;
+      const ratio = hit === 0 ? ax.base : Math.max(ax.base, (0.45 + 0.55 * (hit / ax.codes.length)) * depthMult);
+      return pt(i, Math.min(1, ratio)).map(v => v.toFixed(1)).join(",");
+    }).join(" ");
+
+    const propColor = state.zeroTolerance ? "var(--danger)" : "var(--primary)";
+    const propFill = state.zeroTolerance ? "rgba(220, 38, 38, 0.18)" : "rgba(37, 99, 235, 0.18)";
+
+    const labels = radarAxes.map((ax, i) => {
+      const [x, y] = pt(i, 1.24);
+      const anchor = Math.abs(x - cx) < 8 ? "middle" : (x > cx ? "start" : "end");
+      return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}" fill="var(--text-muted)" font-size="10.5" font-weight="600" font-family="var(--font)">${escapeHtml(ax.label)}</text>`;
+    }).join("");
+
+    return `
+      <svg class="radar-svg" width="${size + 190}" height="${size}" viewBox="-95 0 ${size + 190} ${size}" role="img" aria-label="Диаграмма покрытия рисков">
+        ${rings}
+        ${spokes}
+        <polygon points="${basePts}" fill="rgba(100,116,139,0.12)" stroke="var(--text-soft)" stroke-width="1.5" stroke-dasharray="4 3" />
+        <polygon points="${propPts}" fill="${propFill}" stroke="${propColor}" stroke-width="2.2" />
+        ${labels}
+      </svg>
+    `;
+  }
+
+  function renderRadarBox(items, effectiveDepth) {
+    const box = document.getElementById("builderRadarBox");
+    if (!box) return;
+    if (items.length === 0) {
+      box.innerHTML = `<div class="radar-title">Покрытие рисков: не выбрано ни одного вида</div>`;
+      return;
+    }
+    const propDot = state.zeroTolerance ? "leg-dot-zt" : "leg-dot-prop";
+    box.innerHTML = `
+      <div class="radar-title">Покрытие пограничных рисков (До и После)</div>
+      ${buildRadarSvg(items, effectiveDepth, 220)}
+      <div class="radar-legend">
+        <span class="leg-item"><i class="leg-dot-base"></i> Базовый контур</span>
+        <span class="leg-item"><i class="${propDot}"></i> С выбранным предложением</span>
+      </div>
+    `;
+  }
+
+  function openPitchModal() {
+    const { macro, items, effectiveDepth } = computeScope();
+    if (!items.length) return;
+    const minDays = items.length * (effectiveDepth === "standard" ? 3 : 1);
+    const maxDays = items.length * (effectiveDepth === "standard" ? 5 : 2);
+    const depthLabel = effectiveDepth === "standard" ? "Стандарт (полный прогон)" : "Экспресс (1–2 дн./вид)";
+    const layersNames = DATA.techLayers.filter(l => state.layers.has(l.id)).map(l => l.name).join(" · ");
+    const propDot = state.zeroTolerance ? "leg-dot-zt" : "leg-dot-prop";
+
+    document.getElementById("pitchTitle").textContent = macro ? macro.name : "Индивидуальное предложение";
+    document.getElementById("pitchBody").innerHTML = `
+      <div class="pitch-head-banner ${state.zeroTolerance ? "is-zt" : ""}">
+        <div>
+          <div style="font-size:12.5px;color:var(--text-soft)">Архитектура: ${escapeHtml(layersNames)}</div>
+          <div style="font-weight:700;font-size:14.5px;margin-top:2px;">
+            ${state.zeroTolerance ? "Особый режим приёмки: «Нулевая терпимость к дефектам»" : "Стандартный режим приёмки на стыках базового тестирования"}
+          </div>
+        </div>
+        <div class="pitch-metrics-inline">
+          <div><strong>${items.length}</strong><span>видов проверок</span></div>
+          <div><strong>${effectiveDepth === "standard" ? "Стандарт" : "Экспресс"}</strong><span>${depthLabel}</span></div>
+          <div><strong>${minDays}–${maxDays}</strong><span>чел.-дней (ориентир)</span></div>
+        </div>
+      </div>
+
+      <div class="pitch-grid">
+        <div>
+          <div class="radar-box" style="padding:16px;">
+            <div class="radar-title">Сравнение покрытия рисков</div>
+            ${buildRadarSvg(items, effectiveDepth, 265)}
+            <div class="radar-legend">
+              <span class="leg-item"><i class="leg-dot-base"></i> Только базовый контур</span>
+              <span class="leg-item"><i class="${propDot}"></i> С нашим предложением</span>
+            </div>
+          </div>
+          <div class="pb-meta-box" style="margin-top:12px;">
+            <h4>Честные границы подхода</h4>
+            <p style="margin:0;">Все проверки, кроме развёртывания с нуля, проводятся снаружи без доступа к исходному коду и спецсредств взлома. Работы по информационной безопасности (пентест, аттестация ФСТЭК) не подменяются.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="modal-field-label" style="margin-bottom:8px;">Что включаем и какие инциденты предотвращаем</div>
+          <div class="pitch-list">
+            ${items.map(({ card, reason }) => `
+              <div class="pitch-row">
+                <div class="pitch-row-top">
+                  <strong>${escapeHtml(card.title)}</strong>
+                  <span class="res-reason ${reason.type === "prio" ? "reason-prio" : reason.type === "layer" ? "reason-layer" : reason.type === "zt" ? "reason-zt" : "reason-trig"}">${escapeHtml(reason.label)}</span>
+                </div>
+                <div class="pitch-row-risk">${formatRich(card.incident)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("pitchModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closePitchModal() {
+    document.getElementById("pitchModal").hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("openPitchBtn")?.addEventListener("click", openPitchModal);
+  document.getElementById("pitchCloseBtn")?.addEventListener("click", closePitchModal);
+  document.getElementById("pitchModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "pitchModal") closePitchModal();
+  });
+  document.getElementById("pitchCopyBtn")?.addEventListener("click", () => {
+    document.getElementById("copyOfferBtn").click();
+  });
+  document.getElementById("pitchPrintBtn")?.addEventListener("click", () => {
+    document.body.classList.add("printing-pitch");
+    window.print();
+    setTimeout(() => document.body.classList.remove("printing-pitch"), 500);
+  });
+  window.addEventListener("afterprint", () => document.body.classList.remove("printing-pitch"));
 
   // Init all views
   renderOverviewMacros();

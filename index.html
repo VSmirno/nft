@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -45,8 +45,8 @@
           <div class="eyebrow">Методология уровня Black-box + Gray-box (инсталляция)</div>
           <h1>Закрываем пограничные риски на стыках базового тестирования</h1>
           <p class="hero-desc">
-            Функциональное, регрессионное, автоматизированное и классическое нагрузочное тестирование (RPS) надёжно закрывают свои контуры.
-            Эта методология добавляет к ним <strong>14 проверенных видов</strong> для пограничных условий, которые невозможно целиком заложить в ТЗ: рост объёма данных у одного пользователя, гонки запросов, обрывы сети, многовкладочность, отечественный стек и прикладная гигиена API.
+            Функциональное, регрессионное, автоматизированное и классическое нагрузочное тестирование надёжно закрывают свои контуры.
+            Эта модель добавляет к ним <strong>14 проверенных видов</strong> для пограничных условий, которые невозможно целиком заложить в ТЗ: рост объёма данных у одного пользователя, гонки запросов, обрывы сети, многовкладочность, отечественный стек и прикладная гигиена доступа.
           </p>
           <div class="hero-actions">
             <button class="btn btn-primary" data-goto="builder">Подобрать скоуп за 2 минуты</button>
@@ -78,14 +78,91 @@
 
       <div class="section-block">
         <div class="section-head">
+          <h2>Было и станет: что закрывает наше предложение</h2>
+          <p>Мы не меняем текущее базовое тестирование — мы перекрываем слепые зоны на стыках между видами проверок.</p>
+        </div>
+
+        <div class="compare-board">
+          <div class="compare-col compare-before">
+            <div class="compare-head">
+              <span class="card-tag">Сейчас · Базовый контур</span>
+              <h3>Проверяется по требованиям и нагрузке</h3>
+            </div>
+            <div class="compare-blocks">
+              <div class="cblock cblock-base"><strong>Функциональное и релизное</strong><span>Сценарии и логика по ТЗ</span></div>
+              <div class="cblock cblock-base"><strong>Регрессионное и автотесты</strong><span>Отсутствие поломок в новых релизах</span></div>
+              <div class="cblock cblock-base"><strong>Нагрузочное тестирование</strong><span>Производительность сервера под потоком пользователей</span></div>
+              <div class="cblock cblock-base"><strong>Тестирование документации</strong><span>Проверка полноты и непротиворечивости ТЗ</span></div>
+            </div>
+            <div class="compare-gaps">
+              <div class="gap-title">Незакрытые зоны риска (вне ТЗ):</div>
+              <div class="gap-chips">
+                <span class="gap-chip">500+ записей у одного пользователя</span>
+                <span class="gap-chip">Двойные клики и гонки</span>
+                <span class="gap-chip">Плохая сеть и несколько вкладок</span>
+                <span class="gap-chip">Отечественный стек и СКЗИ</span>
+                <span class="gap-chip">Подмена ID в обход интерфейса</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-arrow" aria-hidden="true">→</div>
+
+          <div class="compare-col compare-after">
+            <div class="compare-head">
+              <span class="card-tag tag-green">С предложением · Полное покрытие</span>
+              <h3>Базовый контур + защита пограничных зон</h3>
+            </div>
+            <div class="compare-blocks">
+              <div class="cblock cblock-shield shield-v"><strong>Данные, объёмы и документы</strong><span>Проверка на 500–10 000+ записях, сверка миграции, печать и выгрузки</span></div>
+              <div class="cblock cblock-shield shield-r"><strong>Конкурентность, сеть и время</strong><span>Защита от дублей и гонок, плохая сеть и офлайн, уведомления и часовые пояса</span></div>
+              <div class="cblock cblock-shield shield-c"><strong>Клиент, скорость и отечественный стек</strong><span>Скорость загрузки страниц, утечки памяти, масштаб 125–200%, Astra / РЕД ОС</span></div>
+              <div class="cblock cblock-shield shield-s"><strong>Прикладная гигиена доступа</strong><span>Поиск подмены чужих ID, вызова закрытых функций и утечек данных</span></div>
+              <div class="cblock cblock-shield shield-u"><strong>Доступность, исследование и установка</strong><span>ГОСТ для слабовидящих, защита форм от потери данных, чистый деплой и откат</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Место в жизненном цикле релиза</h2>
+          <p>Дополнительные проверки не тормозят разработку — они идут параллельно базовому контуру или перед приёмкой.</p>
+        </div>
+        <div class="timeline-row">
+          <div class="tl-step">
+            <div class="tl-num">1</div>
+            <h4>Развёртывание и среда</h4>
+            <p>Проверка чистой установки по инструкции, конфигураций и целевого отечественного стека до старта тестов.</p>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">2</div>
+            <h4>Базовый контур</h4>
+            <p>Функциональное, регрессионное, автотесты и классическое нагрузочное тестирование по ТЗ.</p>
+          </div>
+          <div class="tl-step tl-step-accent">
+            <div class="tl-num">3</div>
+            <h4>Пограничные проверки</h4>
+            <p>Параллельно или сразу после стабилизации: объёмы данных, гонки, сеть, скорость, доступность и гигиена API.</p>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">4</div>
+            <h4>Приёмка (ПМИ) и показ</h4>
+            <p>Фиксация дефектов по согласованным порогам, проверка маршрута демонстрации и передача в эксплуатацию.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
           <h2>Как работает модель поверх базы</h2>
-          <p>Конструктивный подход без критики систем: каждый слой отвечает за свою зону надёжности.</p>
+          <p>Конструктивный подход: каждый слой отвечает за свою зону надёжности.</p>
         </div>
         <div class="three-col">
           <div class="info-card">
             <div class="card-tag">Базовый контур (уже есть)</div>
-            <h3>Функционал, регресс, автотесты, RPS</h3>
-            <p>Подтверждают соответствие явно описанным требованиям ТЗ, отсутствие регресса между релизами и способность сервера держать расчётный поток запросов в секунду.</p>
+            <h3>Функциональное, регресс, автотесты, нагрузка</h3>
+            <p>Подтверждают соответствие явно описанным требованиям ТЗ, отсутствие регресса между релизами и способность сервера держать расчётную нагрузку.</p>
           </div>
           <div class="info-card">
             <div class="card-tag tag-accent">Пограничные стыки (наша зона)</div>
@@ -236,6 +313,8 @@
               </div>
             </div>
 
+            <div class="radar-box" id="builderRadarBox"></div>
+
             <div class="result-list-head">
               <span>Предлагаемый вид тестирования</span>
               <span>Основание включения</span>
@@ -248,8 +327,9 @@
             </div>
 
             <div class="result-actions">
-              <button class="btn btn-primary btn-block" id="copyOfferBtn">Скопировать предложение для куратора</button>
-              <button class="btn btn-outline btn-block" id="printOfferBtn">Печать / Сохранить в PDF</button>
+              <button class="btn btn-primary btn-block" id="openPitchBtn">Показать слайд для заказчика</button>
+              <button class="btn btn-outline btn-block" id="copyOfferBtn">Скопировать предложение для куратора</button>
+              <button class="btn btn-ghost btn-block" id="printOfferBtn">Печать / Сохранить в PDF</button>
             </div>
           </div>
         </aside>
@@ -480,9 +560,27 @@
     </div>
   </div>
 
+  <!-- PITCH SLIDE MODAL (ONE-PAGER FOR EXECUTIVES) -->
+  <div class="modal-backdrop" id="pitchModal" hidden>
+    <div class="modal modal-wide pitch-modal" role="dialog" aria-modal="true" aria-labelledby="pitchTitle">
+      <div class="modal-header pitch-modal-actions">
+        <div>
+          <span class="card-tag tag-accent" style="margin-bottom:4px">Презентационный слайд предложения</span>
+          <h2 id="pitchTitle">Предложение по дополнительному тестированию</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button class="btn btn-primary btn-sm" id="pitchPrintBtn">Сохранить слайд в PDF / Печать</button>
+          <button class="btn btn-outline btn-sm" id="pitchCopyBtn">Скопировать текст</button>
+          <button class="btn btn-ghost btn-icon" id="pitchCloseBtn" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="pitchBody"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" hidden>Скопировано в буфер обмена</div>
 
-  <script src="./data.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./data.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
