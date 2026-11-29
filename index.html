@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=21" />
 </head>
 <body>
   <header class="topbar">
@@ -23,7 +23,7 @@
       <nav class="nav-tabs" id="mainNav" aria-label="Разделы методологии">
         <button class="nav-tab active" data-tab="overview">Обзор</button>
         <button class="nav-tab" data-tab="builder">Конструктор</button>
-        <button class="nav-tab" data-tab="catalog">Каталог (14)</button>
+        <button class="nav-tab" data-tab="catalog">Каталог (15)</button>
         <button class="nav-tab" data-tab="playbooks">Плейбуки QA</button>
         <button class="nav-tab" data-tab="tools">Инструменты и ИБ</button>
         <button class="nav-tab" data-tab="standards">Приёмка и ГОСТ</button>
@@ -42,22 +42,21 @@
     <section class="tab-panel active" id="tab-overview">
       <div class="hero">
         <div class="hero-left">
-          <div class="eyebrow">Методология уровня Black-box + Gray-box (инсталляция)</div>
           <h1>Закрываем пограничные риски на стыках базового тестирования</h1>
           <p class="hero-desc">
             Функциональное, регрессионное, автоматизированное и классическое нагрузочное тестирование надёжно закрывают свои контуры.
-            Эта модель добавляет к ним <strong>14 проверенных видов</strong> для пограничных условий, которые невозможно целиком заложить в ТЗ: рост объёма данных у одного пользователя, гонки запросов, обрывы сети, многовкладочность, отечественный стек и прикладная гигиена доступа.
+            Эта модель добавляет к ним <strong>15 проверенных видов</strong> для пограничных условий, которые невозможно целиком заложить в ТЗ: рост объёма данных у одного пользователя, гонки запросов, обрывы сети, многовкладочность, отечественный стек, прикладную гигиену доступа и Gray-box аудит по логам.
           </p>
           <div class="hero-actions">
             <button class="btn btn-primary" data-goto="builder">Подобрать скоуп за 2 минуты</button>
-            <button class="btn btn-outline" data-goto="catalog">Смотреть все 14 карточек</button>
+            <button class="btn btn-outline" data-goto="catalog">Смотреть все 15 карточек</button>
           </div>
         </div>
 
         <div class="hero-right">
           <div class="stat-grid">
             <div class="stat-card">
-              <div class="stat-num">14</div>
+              <div class="stat-num">15</div>
               <div class="stat-label">Дополнительных видов поверх базы</div>
             </div>
             <div class="stat-card">
@@ -93,16 +92,7 @@
               <div class="cblock cblock-base"><strong>Регрессионное и автотесты</strong><span>Отсутствие поломок в новых релизах</span></div>
               <div class="cblock cblock-base"><strong>Нагрузочное тестирование</strong><span>Производительность сервера под потоком пользователей</span></div>
               <div class="cblock cblock-base"><strong>Тестирование документации</strong><span>Проверка полноты и непротиворечивости ТЗ</span></div>
-            </div>
-            <div class="compare-gaps">
-              <div class="gap-title">Незакрытые зоны риска (вне ТЗ):</div>
-              <div class="gap-chips">
-                <span class="gap-chip">500+ записей у одного пользователя</span>
-                <span class="gap-chip">Двойные клики и гонки</span>
-                <span class="gap-chip">Плохая сеть и несколько вкладок</span>
-                <span class="gap-chip">Отечественный стек и СКЗИ</span>
-                <span class="gap-chip">Подмена ID в обход интерфейса</span>
-              </div>
+              <div class="cblock cblock-base"><strong>Инсталляционное тестирование</strong><span>Проверка развёртывания системы из исходного кода и сборки по инструкции</span></div>
             </div>
           </div>
 
@@ -118,7 +108,7 @@
               <div class="cblock cblock-shield shield-r"><strong>Конкурентность, сеть и время</strong><span>Защита от дублей и гонок, плохая сеть и офлайн, уведомления и часовые пояса</span></div>
               <div class="cblock cblock-shield shield-c"><strong>Клиент, скорость и отечественный стек</strong><span>Скорость загрузки страниц, утечки памяти, масштаб 125–200%, Astra / РЕД ОС</span></div>
               <div class="cblock cblock-shield shield-s"><strong>Прикладная гигиена доступа</strong><span>Поиск подмены чужих ID, вызова закрытых функций и утечек данных</span></div>
-              <div class="cblock cblock-shield shield-u"><strong>Доступность, исследование и установка</strong><span>ГОСТ для слабовидящих, защита форм от потери данных, чистый деплой и откат</span></div>
+              <div class="cblock cblock-shield shield-u"><strong>Доступность, исследование, поставка и логи</strong><span>ГОСТ для слабовидящих, защита форм, чистый деплой/откат и Gray-box аудит по логам</span></div>
             </div>
           </div>
         </div>
@@ -150,28 +140,41 @@
 
       <div class="section-block">
         <div class="section-head">
-          <h2>Принцип подбора: две оси классификации</h2>
-          <p>Мы не используем одинаковый шаблон для всех систем. Набор дополнительных проверок собирается на пересечении <strong>назначения системы</strong> и её <strong>технической архитектуры</strong>.</p>
+          <h2>Принцип подбора: две оси (Архитектура × Факторы риска)</h2>
+          <p>Пространство вариантов задаётся пересечением <strong>5 слоёв архитектуры</strong> и <strong>6 факторов риска</strong> вне ТЗ. Для быстрого старта есть <strong>готовые пресеты</strong>, а сверху накладываются <strong>модификаторы контура</strong>.</p>
         </div>
         <div class="two-col">
           <div class="info-card axis-card">
-            <div class="card-tag tag-accent">Ось 1 · Бизнес-логика и назначение</div>
-            <h3>5 категорий систем (типовые профили)</h3>
-            <p style="margin-bottom: 12px;">Определяют предметные риски (оплата, согласование, массовые граждане, миграция данных). Кликните по категории, чтобы открыть её в конструкторе:</p>
-            <div class="axis-list" id="overviewMacroList"></div>
-          </div>
-          <div class="info-card axis-card">
-            <div class="card-tag tag-green">Ось 2 · Техническая составляющая</div>
-            <h3>5 архитектурных слоёв (для гибридов)</h3>
-            <p style="margin-bottom: 12px;">Если у системы есть веб-портал, мобильный клиент и API — подключаются проверки для каждого слоя независимо от её названия:</p>
+            <div class="card-tag tag-green">Ось 1 · Архитектура системы (5 слоёв)</div>
+            <h3>Из каких технологических слоёв состоит система</h3>
+            <p style="margin-bottom: 12px;">Каждый слой автоматически добавляет характерные для технологии проверки и отсекает неприменимые (например, мобильные для сервера без приложения):</p>
             <div class="axis-list">
-              <div class="axis-item"><strong>L1. Веб-интерфейс (Web UI)</strong><span>Скорость загрузки (Lighthouse), кросс-браузерность, масштаб 125–200%, несколько вкладок, доступность по ГОСТ</span></div>
-              <div class="axis-item"><strong>L2. Мобильное приложение (Mobile)</strong><span>Расход батареи и памяти, плохая сеть и офлайн-очередь, звонки, сворачивание и прерывания</span></div>
-              <div class="axis-item"><strong>L3. Настольный клиент (Desktop / АРМ)</strong><span>Совместимость с Astra/РЕД ОС, СКЗИ/ЭП, сосуществование с антивирусами и DLP, длительные сессии</span></div>
-              <div class="axis-item"><strong>L4. Сервер / API / Интеграционная шина</strong><span>Гонки запросов, двойные отправки, подмена ID и прав на API (IDOR/BFLA), таймауты смежников</span></div>
-              <div class="axis-item"><strong>L5. Данные, отчётность и миграция</strong><span>Деградация на 500+ записях (Data Volume), сверка миграции, печатные формы и экспорты</span></div>
+              <div class="axis-item"><strong>Веб-интерфейс</strong><span>Скорость загрузки (Lighthouse), кросс-браузерность, масштаб 125–200%, несколько вкладок, доступность по ГОСТ</span></div>
+              <div class="axis-item"><strong>Мобильное приложение</strong><span>Расход батареи и памяти, плохая сеть и офлайн-очередь, звонки, сворачивание и прерывания</span></div>
+              <div class="axis-item"><strong>Настольный клиент / АРМ</strong><span>Совместимость с Astra/РЕД ОС, электронная подпись (СКЗИ), сосуществование с антивирусами и DLP, долгие сессии</span></div>
+              <div class="axis-item"><strong>Сервер / API / Интеграционная шина</strong><span>Гонки запросов, двойные отправки, подмена ID и прав на API, таймауты смежных систем</span></div>
+              <div class="axis-item"><strong>Данные, отчётность и миграция</strong><span>Деградация на 500+ записях, сверка миграции, печатные формы и массовые экспорты</span></div>
             </div>
           </div>
+          <div class="info-card axis-card">
+            <div class="card-tag tag-accent">Ось 2 · Факторы риска (6 триггеров)</div>
+            <h3>Какие пограничные условия есть в проекте</h3>
+            <p style="margin-bottom: 12px;">Триггеры включают прикладные виды проверок по фактическим рискам эксплуатации (в конструкторе развёрнуты в 8 конкретных вопросов):</p>
+            <div class="axis-list">
+              <div class="axis-item"><strong>1. Накопление и объём данных</strong><span>Растущие реестры и очереди, поиск/сортировка на сотнях записей, генерация бланков и выгрузок</span></div>
+              <div class="axis-item"><strong>2. Конкуренция и изменение состояний</strong><span>Одновременная правка объекта, двойные клики, финансовые начисления и смена статусов</span></div>
+              <div class="axis-item"><strong>3. Внешний периметр, персональные данные и права</strong><span>Доступ из интернета/экстранета, сложная ролевая модель, защита API и вложений от подмены ID</span></div>
+              <div class="axis-item"><strong>4. Интеграции и нестабильная сеть</strong><span>Шлюзы СМЭВ/ЕСИА/платежи, работа при обрывах связи, рассылки уведомлений и расчёты по часовым поясам</span></div>
+              <div class="axis-item"><strong>5. Массовый пользователь, совместимость и импортозамещение</strong><span>Граждане (в т.ч. по ГОСТ для слабовидящих), слабые АРМ, отечественные ОС/браузеры и работа в нескольких вкладках</span></div>
+              <div class="axis-item"><strong>6. Миграция и самостоятельное развёртывание</strong><span>Перенос исторических баз из старых систем, регулярная поставка сборок на стенды, обновление, откат и бэкапы</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card axis-card preset-card">
+          <div class="card-tag">Быстрый старт · Готовые пресеты</div>
+          <h3 style="margin-bottom: 12px;">5 типовых профилей по назначению системы</h3>
+          <div class="axis-grid" id="overviewMacroList"></div>
         </div>
       </div>
 
@@ -186,8 +189,8 @@
             <p>Работа через интерфейс, API, инструменты браузера (DevTools), автономный Lighthouse в закрытом контуре, Postman, curl и JMeter. Без чтения исходного кода, SAST и профилирования БД изнутри.</p>
           </div>
           <div class="info-card">
-            <h3>Исключение — инсталляция (<code>O1</code>, Gray-box)</h3>
-            <p>Единственный вид с передачей поставки/исходников и эксплуатационной документации (ЭД): развёртывание с нуля на чистую ОС, обновление поверх непустой БД, безопасный откат и восстановление из резервной копии.</p>
+            <h3>Исключения — Gray-box (<code>O1</code> и <code>O2</code>)</h3>
+            <p><strong><code>O1</code> (при поставке):</strong> развёртывание с нуля по ЭД, обновление, откат и бэкап. <strong><code>O2</code> (при доступе к логам):</strong> проверка утечек ПДн/токенов, <code>trace-id</code>, лог-флуда, поиск «тихих» 500-ок и калибровка по боевым логам.</p>
           </div>
           <div class="info-card">
             <h3>Красная линия по ИБ (<code>S1</code>)</h3>
@@ -196,17 +199,37 @@
         </div>
       </div>
 
-      <div class="zero-tolerance-banner">
-        <div class="zt-badge">Особый статус</div>
-        <div class="zt-body">
-          <h3>Модификатор критичности: «Нулевая терпимость к дефектам»</h3>
-          <p>Для систем под прямым контролем высшего руководства выделяется не отдельный «6-й тип», а особый режим приёмки поверх любого типа системы:</p>
-          <ul>
-            <li>Уровень <strong>«Экспресс» отключается</strong> — по всем применимым рискам берётся глубина <strong>«Стандарт»</strong>.</li>
-            <li>Принудительно включаются исследовательское тестирование с защитой от ошибок (<code>U2</code>), скорость загрузки (<code>C1</code>) и совместимость/масштаб (<code>C3</code>).</li>
-            <li>Отдельно проверяется <strong>целевой маршрут демонстрации</strong> на реальном оборудовании и масштабе экрана руководства.</li>
-            <li>Мелкие шероховатости (подтормаживание в жёлтой зоне, технические тексты ошибок, артефакты масштаба 125%) повышаются из рекомендаций в <strong>обязательные дефекты</strong>.</li>
-          </ul>
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Модификаторы контура</h2>
+          <p>Накладываются поверх любой комбинации архитектуры и факторов риска — меняют глубину проработки, пороги приёмки или подключают анализ логов.</p>
+        </div>
+        <div class="two-col">
+          <div class="zero-tolerance-banner">
+            <div class="zt-badge">Модификатор 1 · Особый статус</div>
+            <div class="zt-body">
+              <h3>Режим «Нулевая терпимость к дефектам»</h3>
+              <p>Для систем под прямым контролем руководства выделяется не отдельный тип архитектуры, а строгий режим приёмки поверх выбранного профиля:</p>
+              <ul>
+                <li>Уровень <strong>«Экспресс» отключается</strong> — по всем применимым рискам берётся глубина <strong>«Стандарт»</strong>.</li>
+                <li>Принудительно включаются исследовательское тестирование с защитой от ошибок, скорость загрузки и совместимость/масштаб.</li>
+                <li>Отдельно проверяется <strong>целевой маршрут демонстрации</strong> на реальном оборудовании и масштабе экрана руководства.</li>
+                <li>Мелкие шероховатости (подвисания, технические тексты ошибок, артефакты масштаба 125%) повышаются из рекомендаций в <strong>обязательные дефекты</strong>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="log-modifier-banner">
+            <div class="log-badge">Модификатор 2 · Gray-box по логам</div>
+            <div class="zt-body">
+              <h3>Режим «Доступ к логам (стенд / прод)»</h3>
+              <p>Включается при выдаче команде тестирования <code>read-only</code> доступа к стендовым логам или обезличенному срезу боевых логов эксплуатации:</p>
+              <ul>
+                <li>Подключает самостоятельный вид <strong>«Наблюдаемость и гигиена логирования»</strong>: поиск утечек паролей/ПДн, «тихих» 500-ок, сквозного <code>trace-id</code>, лог-флуда и клиентских крашей.</li>
+                <li>Открывает в конструкторе и плейбуках <strong>Gray-box усиление</strong> по остальным видам (проверка дедлоков, шторма ретраев, застрявших очередей, N+1 запросов).</li>
+                <li>На срезе прода позволяет откалибровать реальные пиковые объёмы пользователей и выявить обращения к забытым/теневым версиям API.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -242,6 +265,17 @@
             </label>
           </div>
 
+          <div class="panel log-control-panel">
+            <label class="zt-switch">
+              <input type="checkbox" id="logAccessToggle" />
+              <span class="zt-slider"></span>
+              <div class="zt-switch-text">
+                <strong>Режим Gray-box: Есть доступ к логам (стенд / прод read-only)</strong>
+                <span>Включает вид <code>O2</code> (утечки в логах, <code>trace-id</code>, лог-флуд, майнинг прода) и усиливает проверки <code>V1–V3, R1–R3, C2, S1, O1</code> скрытыми ошибками из журналов.</span>
+              </div>
+            </label>
+          </div>
+
           <div class="panel">
             <div class="panel-title-row">
               <div class="panel-title">Шаг 3. Экспресс-опросник по факторам риска</div>
@@ -258,7 +292,10 @@
                 <div class="result-eyebrow">Сформированный скоуп</div>
                 <h3 id="resultMacroName">Выберите параметры</h3>
               </div>
-              <div class="result-zt-pill" id="resultZtBadge" hidden>Нулевая терпимость</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                <div class="result-log-pill" id="resultLogBadge" hidden>Gray-box: Логи</div>
+                <div class="result-zt-pill" id="resultZtBadge" hidden>Нулевая терпимость</div>
+              </div>
             </div>
 
             <div class="result-metrics">
@@ -310,19 +347,19 @@
     <!-- TAB 3: CATALOG -->
     <section class="tab-panel" id="tab-catalog">
       <div class="section-head">
-        <h2>Каталог бизнес-карточек (14 видов)</h2>
+        <h2>Каталог бизнес-карточек (15 видов)</h2>
         <p>Компактные описания на языке рисков и инцидентов. Клик по карточке открывает детали и внутренний плейбук QA.</p>
       </div>
 
       <div class="toolbar">
         <div class="filter-pills" id="catalogFilterPills">
-          <button class="pill active" data-group="ALL">Все (14)</button>
+          <button class="pill active" data-group="ALL">Все (15)</button>
           <button class="pill" data-group="V">V · Данные и документы</button>
           <button class="pill" data-group="R">R · Конкурентность и сеть</button>
           <button class="pill" data-group="C">C · Клиент и стек</button>
           <button class="pill" data-group="S">S · Гигиена доступа</button>
           <button class="pill" data-group="U">U · Доступность и исследование</button>
-          <button class="pill" data-group="O">O · Инсталляция</button>
+          <button class="pill" data-group="O">O · Поставка и логи</button>
         </div>
         <input type="search" class="search-input" id="catalogSearch" placeholder="Поиск по названию или риску..." />
       </div>
@@ -338,7 +375,19 @@
       </div>
 
       <div class="toolbar">
-        <div class="filter-pills" id="pbKindFilter"></div>
+        <div class="ms-wrap" id="pbMultiSelect">
+          <button type="button" class="ms-btn" id="pbMsBtn" aria-expanded="false">
+            <span id="pbMsLabel">Виды тестирования: Все (15)</span>
+            <span class="ms-caret">▾</span>
+          </button>
+          <div class="ms-dropdown" id="pbMsDropdown" hidden>
+            <div class="ms-actions">
+              <button type="button" class="btn btn-ghost btn-xs" id="pbMsSelectAll">Выбрать все</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="pbMsClear">Сбросить</button>
+            </div>
+            <div class="ms-list" id="pbMsList"></div>
+          </div>
+        </div>
         <div class="toolbar-right">
           <div class="segmented" id="pbLevelFilter">
             <button class="seg-btn active" data-level="ALL">Все уровни</button>
@@ -346,8 +395,11 @@
             <button class="seg-btn" data-level="Стандарт">Только Стандарт</button>
           </div>
           <input type="search" class="search-input" id="pbSearch" placeholder="Поиск по проверкам и оракулам..." />
+          <button type="button" class="btn btn-outline btn-sm" id="openMethodologyBtn">Методология</button>
         </div>
       </div>
+
+      <div class="pb-summary-bar" id="pbSummaryBar"></div>
 
       <div id="playbooksContainer"></div>
     </section>
@@ -481,7 +533,7 @@
 
       <div class="toolbar">
         <div class="filter-pills" id="docsFilterPills">
-          <button class="pill active" data-cat="ALL">Все (11)</button>
+          <button class="pill active" data-cat="ALL">Все (13)</button>
           <button class="pill" data-cat="Методология и бизнес">Методология и бизнес</button>
           <button class="pill" data-cat="Стандарты и ИБ">Стандарты и ИБ</button>
           <button class="pill" data-cat="Плейбуки QA">Плейбуки QA</button>
@@ -507,6 +559,78 @@
         </div>
       </div>
       <div class="modal-body md-view" id="docModalBody"></div>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY MODAL -->
+  <div class="modal-backdrop" id="methodologyModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="methModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="badge group-c">Инженерный стандарт · HTSM · ISO 29119 · TMap</span>
+          <h2 id="methModalTitle">Методология проектирования и расширения плейбуков QA</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-sm" id="methOpenDocBtn">Полный стандарт (.md)</button>
+          <button type="button" class="btn btn-ghost btn-icon" id="methModalCloseBtn" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="methModalBody">
+        <div class="meth-thesis">
+          Данная методология основана на <strong>четырёх осях генерации проверок</strong> на базе <strong>HTSM (SFDPOT)</strong>, <strong>ISO/IEC 25010</strong>, <strong>ISO/IEC/IEEE 29119-2</strong> и <strong>TMap PRA</strong> — в рамках <strong>1–2 дней (Экспресс)</strong> и <strong>3–5 дней (Стандарт)</strong>.
+        </div>
+
+        <h3 class="meth-section-title">1. Четыре оси генерации проверок</h3>
+        <div class="meth-axes-grid">
+          <div class="meth-axis-card">
+            <div class="meth-axis-tag tag-green">Ось 1 · Поток и жизненный цикл</div>
+            <h4>Что именно делаем с объектом или средой</h4>
+            <p>Исключаем перекос в «только посмотреть список». Проходим полный цикл: <strong>Чтение / Поиск</strong> → <strong>Создание / Правка</strong> → <strong>Удаление / Архив</strong> → <strong>Массовый экспорт / Откат</strong> (или жизненный цикл сессии и развёртывания).</p>
+          </div>
+          <div class="meth-axis-card">
+            <div class="meth-axis-tag tag-accent">Ось 2 · Вектор стресса и геометрии</div>
+            <h4>Что выводит систему из «счастливого пути»</h4>
+            <p>Проверяем не только «много строк», но и <strong>«жирную» карточку</strong>, перекос на одного пользователя («кита»), <strong>гонки запросов</strong>, обрыв сети/обновления посередине, стыки времени и «грязный» ввод.</p>
+          </div>
+          <div class="meth-axis-card">
+            <div class="meth-axis-tag">Ось 3 · Слой отказа</div>
+            <h4>Где именно прячется поломка</h4>
+            <p><strong>Клиент</strong> (зависание DOM, память, фокус, кэш) → <strong>Граница / Сеть</strong> (таймауты, сжатие, тихая обрезка выгрузок) → <strong>Сервер / Фон / Логи</strong> (блокировки БД, очереди ошибок и Gray-box журналы).</p>
+          </div>
+          <div class="meth-axis-card">
+            <div class="meth-axis-tag tag-amber">Ось 4 · Измеримый оракул</div>
+            <h4>Чёткая граница «Дефект vs Риск»</h4>
+            <p>Каждая проверка имеет цифровой порог до старта работ: что идёт в <strong>блокирующий Дефект</strong>, что — в <strong>Риск на решение куратора</strong>, и как пороги ужесточаются в режиме «Нулевая терпимость».</p>
+          </div>
+        </div>
+
+        <h3 class="meth-section-title">2. Воронка отбора: как из матрицы получается рабочий плейбук</h3>
+        <div class="meth-funnel">
+          <div class="meth-step">
+            <span class="meth-step-num">Шаг 1</span>
+            <strong>15–25 кандидатов</strong>
+            <span>На пересечении 4 осей по словарю группы</span>
+          </div>
+          <div class="meth-arrow" aria-hidden="true">→</div>
+          <div class="meth-step">
+            <span class="meth-step-num">Шаг 2</span>
+            <strong>Границы и дедупликация</strong>
+            <span>Отсекаем доступ к коду/пентест; 1 сценарий = 1 плейбук</span>
+          </div>
+          <div class="meth-arrow" aria-hidden="true">→</div>
+          <div class="meth-step">
+            <span class="meth-step-num">Шаг 3</span>
+            <strong>Риск-приоритизация</strong>
+            <span>Делим на ядро «Экспресс» и расширение «Стандарт»</span>
+          </div>
+          <div class="meth-arrow" aria-hidden="true">→</div>
+          <div class="meth-step meth-step-final">
+            <span class="meth-step-num">Итог</span>
+            <strong>8–12 проверок в виде</strong>
+            <span>Всего 136 плотных проверок по 15 видам без воды</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -551,7 +675,7 @@
 
   <div class="toast" id="toast" hidden>Скопировано в буфер обмена</div>
 
-  <script src="./data.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./data.js?v=21"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>
